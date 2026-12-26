@@ -4,10 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.NavKey
 import com.g3tech.paceful.domain.model.input.GetSubjectsQueryParams
-import com.g3tech.paceful.domain.repositories.StudyRepository
 import com.g3tech.paceful.domain.repositories.SubjectRepository
 import com.g3tech.paceful.ui.navigation.Navigator
 import com.g3tech.paceful.ui.navigation.Routes
+import com.g3tech.paceful.ui.utils.endOfCurrentWeek
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,10 +15,10 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 class SubjectsViewModel(
     private val subjectRepository: SubjectRepository,
-    private val studyRepository: StudyRepository,
     private val navigator: Navigator<NavKey>,
 ) : ViewModel() {
 
@@ -34,7 +34,8 @@ class SubjectsViewModel(
 
     private fun loadDueThisWeek() {
         viewModelScope.launch {
-            studyRepository.getStudiesDueThisWeekCount().onSuccess { count ->
+            val today = LocalDate.now()
+            subjectRepository.getSubjectsDueCount(today, endOfCurrentWeek(today)).onSuccess { count ->
                 _state.update { it.copy(dueThisWeek = count) }
             }
         }
@@ -105,10 +106,17 @@ class SubjectsViewModel(
                 }
             }
 
+            SubjectsEvent.Refresh -> {
+                if (!_state.value.isLoading) {
+                    loadDueThisWeek()
+                    loadSubjects(resetPage = true)
+                }
+            }
+
             SubjectsEvent.NewSubjectClick -> navigator.navigateTo(Routes.CreateSubjectScreen)
 
             is SubjectsEvent.SubjectClick ->
-                navigator.navigateTo(Routes.StudyScreen(subjectId = event.subjectId))
+                navigator.navigateTo(Routes.SubjectDetailScreen(subjectId = event.subjectId))
         }
     }
 

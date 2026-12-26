@@ -10,6 +10,12 @@ fun isInCurrentWeek(
     today: LocalDate = LocalDate.now(),
     locale: Locale = Locale.getDefault(),
 ): Boolean {
-    val endOfWeek = today.with(WeekFields.of(locale).dayOfWeek(), 7)
+    val endOfWeek = endOfCurrentWeek(today, locale)
     return !date.isBefore(today) && !date.isAfter(endOfWeek)
 }
+
+/** Last day of the calendar week containing [today] (device locale). */
+fun endOfCurrentWeek(
+    today: LocalDate = LocalDate.now(),
+    locale: Locale = Locale.getDefault(),
+): LocalDate = today.with(WeekFields.of(locale).dayOfWeek(), 7)

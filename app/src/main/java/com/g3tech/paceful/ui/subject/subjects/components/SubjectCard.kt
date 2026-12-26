@@ -202,7 +202,7 @@ private fun NoStudiesPill() {
 }
 
 @Composable
-private fun SubjectProgressBar(progress: Float, height: androidx.compose.ui.unit.Dp, brush: Brush) {
+internal fun SubjectProgressBar(progress: Float, height: androidx.compose.ui.unit.Dp, brush: Brush) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -223,7 +223,7 @@ private fun SubjectProgressBar(progress: Float, height: androidx.compose.ui.unit
 }
 
 @Composable
-private fun StatChip(icon: Int, label: String) {
+internal fun StatChip(icon: Int, label: String) {
     Row(
         modifier = Modifier
             .background(MaterialTheme.colorScheme.surface, CircleShape)

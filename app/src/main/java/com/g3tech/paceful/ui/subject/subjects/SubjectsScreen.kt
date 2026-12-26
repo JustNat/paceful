@@ -68,6 +68,9 @@ fun SubjectsScreen(
         }
     }
 
+    // Returning from the detail screen re-enters composition: reload since cards may have changed.
+    LaunchedEffect(Unit) { onEvent(SubjectsEvent.Refresh) }
+
     LaunchedEffect(shouldLoadMore) {
         if (shouldLoadMore) onEvent(SubjectsEvent.LoadMore)
     }

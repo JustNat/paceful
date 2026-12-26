@@ -11,6 +11,7 @@ sealed interface SubjectsEvent {
     ) : SubjectsEvent
     data class SubjectClick(val subjectId: Long) : SubjectsEvent
     data object ToggleFilterSheet : SubjectsEvent
+    data object Refresh : SubjectsEvent
     data object LoadMore : SubjectsEvent
     data object NewSubjectClick : SubjectsEvent
 }

@@ -7,6 +7,8 @@ import com.g3tech.paceful.domain.model.input.GetSubjectsQueryParams
 import com.g3tech.paceful.domain.model.input.subject.Subject
 import com.g3tech.paceful.domain.model.input.subject.SubjectToSelect
 import com.g3tech.paceful.domain.repositories.SubjectRepository
+import kotlinx.coroutines.CancellationException
+import java.time.LocalDate
 
 class SubjectRepositoryImpl(private val subjectDao: SubjectDao): SubjectRepository {
 
@@ -42,5 +44,35 @@ class SubjectRepositoryImpl(private val subjectDao: SubjectDao): SubjectReposito
         } catch (err: Exception) {
             Result.failure(err)
         }
+    }
+
+    override suspend fun getSubjectsDueCount(startDate: LocalDate, endDate: LocalDate): Result<Int> =
+        runCatchingDb { subjectDao.countSubjectsDueBetween(startDate, endDate) }
+
+    override suspend fun getSubject(id: Long): Result<SubjectSummary> = runCatchingDb {
+        subjectDao.getSubjectById(id)?.toModel()
+            ?: throw NoSuchElementException("Subject $id not found")
+    }
+
+    override suspend fun updateSubjectName(id: Long, name: String): Result<Unit> =
+        runCatchingDb { subjectDao.updateName(id, name) }
+
+    override suspend fun updateSubjectDescription(id: Long, description: String?): Result<Unit> =
+        runCatchingDb { subjectDao.updateDescription(id, description) }
+
+    override suspend fun updateSubjectDeadline(id: Long, deadline: LocalDate): Result<Unit> =
+        runCatchingDb { subjectDao.updateDeadline(id, deadline) }
+
+    override suspend fun deleteSubject(id: Long, deleteStudies: Boolean): Result<Unit> =
+        runCatchingDb {
+            if (deleteStudies) subjectDao.deleteSubjectWithStudies(id) else subjectDao.deleteSubject(id)
+        }
+
+    private inline fun <T> runCatchingDb(block: () -> T): Result<T> = try {
+        Result.success(block())
+    } catch (err: CancellationException) {
+        throw err
+    } catch (err: Exception) {
+        Result.failure(err)
     }
 }

@@ -93,4 +93,21 @@
     <string name="subject_no_pending">Nenhum estudo pendente</string>
     <string name="no_subjects_description">Você ainda não tem matérias cadastradas</string>
     <string name="no_subjects_in_filter">Nenhuma matéria aqui</string>
+
+    <string name="subject_details">Detalhes da matéria</string>
+    <string name="add_description">Adicionar uma descrição</string>
+    <string name="view_studies">Ver estudos</string>
+    <string name="delete_subject">Excluir matéria</string>
+    <string name="delete_subject_title">Excluir matéria?</string>
+    <string name="delete_subject_message">\"%s\" será excluída permanentemente.</string>
+    <plurals name="delete_subject_message_with_studies">
+        <item quantity="one">\"%1$s\" será excluída. Esta matéria tem %2$d estudo.</item>
+        <item quantity="other">\"%1$s\" será excluída. Esta matéria tem %2$d estudos.</item>
+    </plurals>
+    <string name="delete_subject_keep_studies">Manter estudos sem matéria</string>
+    <string name="delete_subject_with_studies">Excluir matéria e estudos</string>
+    <string name="delete">Excluir</string>
+    <string name="subject_name_required">O nome é obrigatório</string>
+    <string name="done_count">%d Concluídos</string>
+    <string name="back">Voltar</string>
 </resources>

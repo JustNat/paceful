@@ -77,6 +77,26 @@ fun OutlinedDatePicker(
     )
 
     if (showDatePicker) {
+        DatePickerDialogContent(
+            value = value,
+            pickerTitle = pickerTitle,
+            allowAnyDate = allowAnyDate,
+            onSelectedDate = onSelectedDate,
+            onDismiss = { showDatePicker = false },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DatePickerDialogContent(
+    value: LocalDate?,
+    pickerTitle: String,
+    allowAnyDate: Boolean = false,
+    onSelectedDate: (LocalDate) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    run {
         val selectableDates = if (allowAnyDate) {
             object : SelectableDates {}
         } else {
@@ -93,18 +113,18 @@ fun OutlinedDatePicker(
         )
 
         DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
+            onDismissRequest = onDismiss,
             confirmButton = {
                 TextButton(onClick = {
                     val selectedDate = datePickerState.getSelectedDate()
                     selectedDate?.let { date -> onSelectedDate(date) }
-                    showDatePicker = false
+                    onDismiss()
                 }) {
                     Text(stringResource(R.string.ok))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) {
+                TextButton(onClick = onDismiss) {
                     Text(stringResource(R.string.cancel))
                 }
             }
