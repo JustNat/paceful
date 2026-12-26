@@ -34,6 +34,7 @@ data class Study(
 ) {
     fun toModel() : ModelStudy {
         return ModelStudy(
+            id = this.id,
             name = this.name,
             status = ModelStudyStatus.entries.find { it.id == this.status } ?: ModelStudyStatus.PENDING,
             deadline = deadline,

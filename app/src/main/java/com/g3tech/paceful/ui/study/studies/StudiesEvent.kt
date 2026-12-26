@@ -17,4 +17,6 @@ sealed interface StudiesEvent {
     data object ToggleFilterSheet : StudiesEvent
     data object LoadMore : StudiesEvent
     data object NewStudyClick : StudiesEvent
+    data class StudyClick(val studyId: Long) : StudiesEvent
+    data object Refresh : StudiesEvent
 }

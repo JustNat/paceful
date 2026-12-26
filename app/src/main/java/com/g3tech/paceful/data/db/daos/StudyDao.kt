@@ -6,11 +6,13 @@ import androidx.room.Query
 import androidx.room.Transaction
 import com.g3tech.paceful.data.db.entities.StudiesSummaryNumbers
 import com.g3tech.paceful.data.db.entities.Study
+import com.g3tech.paceful.data.db.entities.StudyDetails
 import com.g3tech.paceful.data.db.entities.SummaryStudy
 import com.g3tech.paceful.data.db.entities.Topic
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import java.time.LocalDate
 
 @Dao
 interface StudyDao {
@@ -26,6 +28,40 @@ interface StudyDao {
         val linkedStudies = topics.map { topic -> topic.copy(studyId = studyId) }
         insertTopics(linkedStudies)
     }
+
+    @Transaction
+    @Query("SELECT * FROM study WHERE id = :id")
+    suspend fun getStudyDetails(id: Long): StudyDetails?
+
+    @Query("UPDATE study SET name = :name WHERE id = :id")
+    suspend fun updateName(id: Long, name: String)
+
+    @Query("UPDATE study SET deadline = :deadline WHERE id = :id")
+    suspend fun updateDeadline(id: Long, deadline: LocalDate)
+
+    @Query("UPDATE study SET start_date = :startDate WHERE id = :id")
+    suspend fun updateStartDate(id: Long, startDate: LocalDate)
+
+    @Query("UPDATE study SET status = :status WHERE id = :id")
+    suspend fun updateStatus(id: Long, status: Long)
+
+    @Query("UPDATE study SET subject = :subjectId WHERE id = :id")
+    suspend fun updateSubject(id: Long, subjectId: Long?)
+
+    @Query("DELETE FROM study WHERE id = :id")
+    suspend fun deleteStudy(id: Long)
+
+    @Insert
+    suspend fun insertTopic(topic: Topic): Long
+
+    @Query("UPDATE topic SET name = :name WHERE id = :id")
+    suspend fun updateTopicName(id: Long, name: String)
+
+    @Query("UPDATE topic SET deadline = :deadline WHERE id = :id")
+    suspend fun updateTopicDeadline(id: Long, deadline: LocalDate?)
+
+    @Query("DELETE FROM topic WHERE id = :id")
+    suspend fun deleteTopic(id: Long)
 
     @Transaction
     @Query(

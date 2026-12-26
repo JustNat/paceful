@@ -30,6 +30,7 @@ data class Topic(
 ) {
     fun toModel(): ModelTopic {
         return ModelTopic(
+            id = this.id,
             name = this.name,
             deadline = this.deadline,
         )

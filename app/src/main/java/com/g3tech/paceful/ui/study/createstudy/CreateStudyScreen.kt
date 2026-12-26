@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,8 +48,10 @@ import com.g3tech.paceful.R
 import com.g3tech.paceful.domain.model.input.CreateTopic
 import com.g3tech.paceful.ui.shared.OutlinedDatePicker
 import com.g3tech.paceful.ui.study.createstudy.components.CreateTopicCard
-import com.g3tech.paceful.ui.study.createstudy.components.SubjectsDropdown
-import com.g3tech.paceful.ui.study.createstudy.components.TopicForm
+import com.g3tech.paceful.ui.shared.SubjectsDropdown
+import com.g3tech.paceful.ui.study.components.AddTopicButton
+import com.g3tech.paceful.ui.study.components.TopicDialog
+import com.g3tech.paceful.ui.shared.SwipeActionBox
 import com.g3tech.paceful.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -60,6 +63,8 @@ fun CreateStudyScreen(
     onEvent: (CreateStudyEvent) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var showTopicDialog by rememberSaveable { mutableStateOf(false) }
+    var editingTopicIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -69,6 +74,30 @@ fun CreateStudyScreen(
             scope.launch { snackbarHostState.showSnackbar(message = saveFailedMessage) }
             onEvent(CreateStudyEvent.SaveFailedMessageShown)
         }
+    }
+
+    if (showTopicDialog) {
+        val editingIndex = editingTopicIndex
+        val editingTopic = editingIndex?.let { state.topics?.getOrNull(it) }
+        TopicDialog(
+            isEditing = editingTopic != null,
+            initialName = editingTopic?.name ?: "",
+            initialDeadline = editingTopic?.deadline,
+            onConfirm = { name, deadline ->
+                val topic = CreateTopic(name, deadline)
+                if (editingIndex != null && editingTopic != null) {
+                    onEvent(CreateStudyEvent.EditTopic(editingIndex, topic))
+                } else {
+                    onEvent(CreateStudyEvent.AddTopic(topic))
+                }
+                showTopicDialog = false
+                editingTopicIndex = null
+            },
+            onDismiss = {
+                showTopicDialog = false
+                editingTopicIndex = null
+            }
+        )
     }
 
     Scaffold(
@@ -150,26 +179,24 @@ fun CreateStudyScreen(
                     onExpandedChange = { isExpanded -> expanded = isExpanded },
                     selectedSubject = state.selectedSubject,
                     subjects = state.subjectOptions,
-                    onEvent = onEvent
+                    onSubjectSelected = { onEvent(CreateStudyEvent.SubjectChanged(it)) }
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
                 HorizontalDivider(modifier = Modifier.fillMaxWidth())
                 Spacer(modifier = Modifier.height(24.dp))
 
-                TopicForm(
-                    name = state.currentTopic.name,
-                    deadline = state.currentTopic.deadline,
-                    onEvent = onEvent,
-                    enabled = state.canAddTopic
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
                 Text(
                     stringResource(R.string.topics),
                     style = MaterialTheme.typography.titleLarge
                 )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                AddTopicButton(onClick = {
+                    editingTopicIndex = null
+                    showTopicDialog = true
+                })
 
                 if (state.topics.isNullOrEmpty()) {
                     Spacer(modifier = Modifier.height(24.dp))
@@ -197,14 +224,20 @@ fun CreateStudyScreen(
                 Spacer(modifier = Modifier.height(6.dp))
             }
 
-            items(
+            itemsIndexed(
                 items = state.topics ?: emptyList(),
-                key = { topic -> topic.hashCode() }
-            ) { topic ->
-                CreateTopicCard(
-                    topic = topic,
-                    onRemove = { topic -> onEvent(CreateStudyEvent.RemoveTopic(topic)) }
-                )
+                key = { _, topic -> topic.hashCode() }
+            ) { index, topic ->
+                val openEdit = {
+                    editingTopicIndex = index
+                    showTopicDialog = true
+                }
+                SwipeActionBox(
+                    onDelete = { onEvent(CreateStudyEvent.RemoveTopic(topic)) },
+                    onEdit = openEdit
+                ) {
+                    CreateTopicCard(topic = topic, onClick = openEdit)
+                }
                 Spacer(modifier = Modifier.height(6.dp))
             }
         }

@@ -14,6 +14,7 @@ import com.g3tech.paceful.ui.home.HomeViewModel
 import com.g3tech.paceful.ui.navigation.Navigator
 import com.g3tech.paceful.ui.navigation.NavigatorImpl
 import com.g3tech.paceful.ui.study.createstudy.CreateStudyViewModel
+import com.g3tech.paceful.ui.study.detail.StudyDetailViewModel
 import com.g3tech.paceful.ui.study.studies.StudiesViewModel
 import com.g3tech.paceful.ui.subject.CreateSubjectViewModel
 import com.g3tech.paceful.ui.subject.detail.SubjectDetailViewModel
@@ -54,6 +55,14 @@ val appModule = module {
     viewModel { params ->
         SubjectDetailViewModel(
             subjectId = params.get(),
+            subjectRepository = get(),
+            navigator = get()
+        )
+    }
+    viewModel { params ->
+        StudyDetailViewModel(
+            studyId = params.get(),
+            studyRepository = get(),
             subjectRepository = get(),
             navigator = get()
         )

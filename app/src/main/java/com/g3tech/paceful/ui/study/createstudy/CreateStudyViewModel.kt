@@ -49,9 +49,8 @@ class CreateStudyViewModel(
             is CreateStudyEvent.DeadlineChanged -> updateStudyDeadline(event.selectedDate)
             is CreateStudyEvent.StartDateChanged -> updateStartDate(event.selectedDate)
             is CreateStudyEvent.SubjectChanged -> updateStudySubject(event.subject)
-            is CreateStudyEvent.TopicNameChanged -> updateTopicName(event.topicName)
-            is CreateStudyEvent.TopicDeadlineChanged -> updateTopicDeadline(event.topicDeadline)
-            is CreateStudyEvent.AddTopic -> addTopic()
+            is CreateStudyEvent.AddTopic -> addTopic(event.topic)
+            is CreateStudyEvent.EditTopic -> editTopic(event.index, event.topic)
             is CreateStudyEvent.RemoveTopic -> removeTopic(event.topic)
             is CreateStudyEvent.Save -> saveStudy()
             is CreateStudyEvent.SaveFailedMessageShown -> _state.update { state ->
@@ -89,38 +88,15 @@ class CreateStudyViewModel(
         }
     }
 
-    private fun updateTopicName(topicName: String) {
-        _state.update { state ->
-            val existingTopic = state.currentTopic
-            val updatedTopic = existingTopic.copy(name = topicName)
-
-            state.copy(currentTopic = updatedTopic)
-        }
-        validateTopic()
+    private fun addTopic(topic: CreateTopic) {
+        _state.update { state -> state.copy(topics = (state.topics ?: emptyList()) + topic) }
     }
 
-    private fun validateTopic() {
-        val canAddTopic = state.value.currentTopic.name.isNotBlank()
-
-        _state.update { state -> state.copy(canAddTopic = canAddTopic) }
-    }
-
-    private fun updateTopicDeadline(deadline: LocalDate) {
+    private fun editTopic(index: Int, topic: CreateTopic) {
         _state.update { state ->
-            val existingTopic = state.currentTopic
-            val updatedTopic = existingTopic.copy(deadline = deadline)
-
-            state.copy(currentTopic = updatedTopic)
-        }
-        validateTopic()
-    }
-
-    private fun addTopic() {
-        _state.update { state ->
-            val newTopic = state.currentTopic
-            val newTopicsList = state.topics?.plus(newTopic) ?: listOf(newTopic)
-            val resetCurrentTopic = CreateTopic(name = "", null)
-            state.copy(topics = newTopicsList, currentTopic = resetCurrentTopic)
+            val topics = state.topics ?: return@update state
+            if (index !in topics.indices) return@update state
+            state.copy(topics = topics.toMutableList().apply { set(index, topic) })
         }
     }
 

@@ -25,8 +25,8 @@ data class StudyDetails(
     fun toModel(): ModelStudyDetails {
         return ModelStudyDetails(
             study = this.study.toModel(),
-            subject = this.subject?.toModel(),
-            topics = this.topics?.map { it.toModel() }
+            subject = this.subject?.toPartialSubject(),
+            topics = this.topics.orEmpty().map { it.toModel() }
         )
     }
 }

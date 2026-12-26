@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.g3tech.paceful.R
 import com.g3tech.paceful.domain.model.SubjectSummary
+import com.g3tech.paceful.ui.shared.DateRow
 import com.g3tech.paceful.ui.shared.InlineEditableText
 import com.g3tech.paceful.ui.subject.detail.SubjectDetailEvent
 import com.g3tech.paceful.ui.subject.detail.SubjectDetailState
@@ -39,15 +40,17 @@ internal fun SubjectDetailContent(
         )
         if (state.nameError) {
             Text(
-                text = stringResource(R.string.subject_name_required),
+                text = stringResource(R.string.name_required),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
         }
     }
 
-    DeadlineRow(
-        deadline = subject.deadline,
+    DateRow(
+        date = subject.deadline,
+        label = stringResource(R.string.deadline),
+        highlightOverdue = true,
         onClick = { onEvent(SubjectDetailEvent.EditingChanged(SubjectField.DEADLINE, true)) },
     )
 

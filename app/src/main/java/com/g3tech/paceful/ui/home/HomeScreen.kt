@@ -16,6 +16,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -42,6 +43,10 @@ import java.time.LocalDate
 @Composable
 fun HomeScreen(state: HomeScreenState, onEvent: (HomeScreenEvent) -> Unit) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
+    // Returning from the study detail re-enters composition: reload since cards may have changed.
+    LaunchedEffect(Unit) { onEvent(HomeScreenEvent.Refresh) }
+
     Scaffold(
         contentWindowInsets = WindowInsets(left = 0, right = 0, top = 0, bottom = 0),
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -123,6 +128,7 @@ fun HomeScreen(state: HomeScreenState, onEvent: (HomeScreenEvent) -> Unit) {
                 item {
                     StudySection(
                         title = stringResource(R.string.urgent_section_title),
+                        onStudyClick = { onEvent(HomeScreenEvent.StudyClick(it)) },
                         studies = state.summaryData.urgentStudies,
                         onViewAllClick = {
                             onEvent(
@@ -144,6 +150,7 @@ fun HomeScreen(state: HomeScreenState, onEvent: (HomeScreenEvent) -> Unit) {
                 item {
                     StudySection(
                         title = stringResource(R.string.overdue_section_title),
+                        onStudyClick = { onEvent(HomeScreenEvent.StudyClick(it)) },
                         studies = state.summaryData.overdueStudies,
                         onViewAllClick = {
                             onEvent(
@@ -165,6 +172,7 @@ fun HomeScreen(state: HomeScreenState, onEvent: (HomeScreenEvent) -> Unit) {
             items(state.summaryData.subjects) { subject ->
                 StudySection(
                     title = subject.name,
+                    onStudyClick = { onEvent(HomeScreenEvent.StudyClick(it)) },
                     studies = studiesWithSubjects.filter { it.subject?.id == subject.id },
                     onViewAllClick = {
                         onEvent(HomeScreenEvent.ViewAllClick(subjectId = subject.id))
@@ -178,6 +186,7 @@ fun HomeScreen(state: HomeScreenState, onEvent: (HomeScreenEvent) -> Unit) {
                 item {
                     StudySection(
                         title = stringResource(R.string.studies_without_subjects_section_title),
+                        onStudyClick = { onEvent(HomeScreenEvent.StudyClick(it)) },
                         studies = summaryData.studiesWithoutSubjects,
                         onViewAllClick = {
                             onEvent(HomeScreenEvent.ViewAllClick())
@@ -208,6 +217,7 @@ fun HomeScreenWithDataPreview() {
     val urgentStudies = List(3) {
         StudySummary(
             study = Study(
+                id = it.toLong() + 1,
                 name = "Urgent Study ${it + 1}",
                 status = StudyStatus.IN_PROGRESS,
                 deadline = LocalDate.now()
@@ -220,6 +230,7 @@ fun HomeScreenWithDataPreview() {
     val overdueStudies = List(3) {
         StudySummary(
             study = Study(
+                id = it.toLong() + 10,
                 name = "Overdue Study ${it + 1}",
                 status = StudyStatus.IN_PROGRESS,
                 deadline = LocalDate.now().minusDays(1)

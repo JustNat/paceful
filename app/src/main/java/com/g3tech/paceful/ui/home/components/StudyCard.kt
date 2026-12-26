@@ -49,6 +49,7 @@ fun StudyCard(
     study: Study,
     topics: List<Topic>?,
     subjectName: String? = null,
+    onClick: () -> Unit = {},
 ) {
     var isCardOpen by remember { mutableStateOf(false) }
     val dateFormatter = getLocalizedDateFormatter()
@@ -56,6 +57,7 @@ fun StudyCard(
     val isOverdue = !isDone && study.deadline.isBefore(LocalDate.now())
 
     Surface(
+        onClick = onClick,
         modifier = Modifier
             .width(320.dp)
             .padding(vertical = 1.dp),
@@ -132,18 +134,12 @@ fun StudyCard(
                             ),
                         contentAlignment = Alignment.Center,
                     ) {
-                        IconButton(
-                            // TODO
-                            onClick = {}
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.arrow_right_24),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .size(12.dp)
-                            )
-                        }
+                        Icon(
+                            painter = painterResource(R.drawable.arrow_right_24),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(12.dp),
+                        )
                     }
                 }
 
@@ -260,14 +256,15 @@ private fun StudyCardDarkPreview() {
 }
 
 private fun previewStudy(status: StudyStatus) = Study(
+    id = 1,
     name = "Advanced Cognitive Psychology: Neural Pathways",
     status = status,
     deadline = LocalDate.of(2023, 10, 12),
 )
 
 private fun previewTopics() = listOf(
-    Topic("Introduction"),
-    Topic("Core Concepts"),
-    Topic("Advanced Topics"),
-    Topic("Review"),
+    Topic(id = 0, name = "Introduction"),
+    Topic(id = 0, name = "Core Concepts"),
+    Topic(id = 0, name = "Advanced Topics"),
+    Topic(id = 0, name = "Review"),
 )

@@ -18,6 +18,8 @@ import com.g3tech.paceful.ui.home.HomeViewModel
 import com.g3tech.paceful.ui.shared.bottomappbar.BottomAppBar
 import com.g3tech.paceful.ui.study.createstudy.CreateStudyScreen
 import com.g3tech.paceful.ui.study.createstudy.CreateStudyViewModel
+import com.g3tech.paceful.ui.study.detail.StudyDetailScreen
+import com.g3tech.paceful.ui.study.detail.StudyDetailViewModel
 import com.g3tech.paceful.ui.study.studies.StudiesScreen
 import com.g3tech.paceful.ui.study.studies.StudiesViewModel
 import com.g3tech.paceful.ui.subject.CreateSubjectScreen
@@ -67,6 +69,12 @@ fun NavigationRoot() {
                 val viewModel: SubjectDetailViewModel = koinViewModel { parametersOf(key.subjectId) }
                 val state by viewModel.state.collectAsStateWithLifecycle()
                 SubjectDetailScreen(state = state, onEvent = viewModel::onEvent)
+            }
+
+            is Routes.StudyDetailScreen -> NavEntry(key) {
+                val viewModel: StudyDetailViewModel = koinViewModel { parametersOf(key.studyId) }
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                StudyDetailScreen(state = state, onEvent = viewModel::onEvent)
             }
 
             is Routes.SettingsScreen -> NavEntry(key) {

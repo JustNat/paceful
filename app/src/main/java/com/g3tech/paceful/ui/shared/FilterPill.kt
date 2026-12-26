@@ -1,4 +1,4 @@
-package com.g3tech.paceful.ui.study.studies.components
+package com.g3tech.paceful.ui.shared
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape

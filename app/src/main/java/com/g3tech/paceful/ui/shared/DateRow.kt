@@ -1,4 +1,4 @@
-package com.g3tech.paceful.ui.subject.detail.components
+package com.g3tech.paceful.ui.shared
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,26 +14,42 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.g3tech.paceful.R
-import com.g3tech.paceful.ui.shared.Pill
+import com.g3tech.paceful.ui.theme.AppTheme
 import com.g3tech.paceful.ui.utils.getLocalizedDateFormatter
 import java.time.LocalDate
 
+/**
+ * Tappable row showing a date next to a calendar icon.
+ *
+ * @param label used as the icon's content description.
+ * @param placeholder shown instead of a date when [date] is null.
+ * @param highlightOverdue paints past dates in the error color and adds an "Overdue" pill.
+ */
 @Composable
-internal fun DeadlineRow(deadline: LocalDate, onClick: () -> Unit) {
-    val formatter = getLocalizedDateFormatter()
+fun DateRow(
+    date: LocalDate?,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = label,
+    highlightOverdue: Boolean = false,
+) {
     val today = LocalDate.now()
-    val text = when (deadline) {
+    val isOverdue = highlightOverdue && date != null && date.isBefore(today)
+    val color = if (isOverdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+    val formatter = getLocalizedDateFormatter()
+    val text = when (date) {
+        null -> placeholder
         today -> stringResource(R.string.today)
         today.plusDays(1) -> stringResource(R.string.tomorrow)
-        else -> deadline.format(formatter)
+        else -> date.format(formatter)
     }
-    val isOverdue = deadline.isBefore(today)
-    val color = if (isOverdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .clickable(onClick = onClick)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -42,7 +58,7 @@ internal fun DeadlineRow(deadline: LocalDate, onClick: () -> Unit) {
         Icon(
             modifier = Modifier.size(20.dp),
             imageVector = ImageVector.vectorResource(R.drawable.date_range_24),
-            contentDescription = stringResource(R.string.deadline),
+            contentDescription = label,
             tint = color,
         )
         Text(text = text, style = MaterialTheme.typography.bodyLarge, color = color)
@@ -52,6 +68,18 @@ internal fun DeadlineRow(deadline: LocalDate, onClick: () -> Unit) {
                 containerColor = MaterialTheme.colorScheme.error,
                 contentColor = MaterialTheme.colorScheme.onError,
             )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun DateRowPreview() {
+    AppTheme {
+        androidx.compose.foundation.layout.Column(Modifier.padding(16.dp)) {
+            DateRow(LocalDate.now().plusDays(10), "Deadline", {})
+            DateRow(LocalDate.now().minusDays(3), "Deadline", {}, highlightOverdue = true)
+            DateRow(null, "Deadline", {}, placeholder = "Add deadline")
         }
     }
 }

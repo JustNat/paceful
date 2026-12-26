@@ -7,7 +7,6 @@ import com.g3tech.paceful.domain.model.input.GetSubjectsQueryParams
 import com.g3tech.paceful.domain.model.input.subject.Subject
 import com.g3tech.paceful.domain.model.input.subject.SubjectToSelect
 import com.g3tech.paceful.domain.repositories.SubjectRepository
-import kotlinx.coroutines.CancellationException
 import java.time.LocalDate
 
 class SubjectRepositoryImpl(private val subjectDao: SubjectDao): SubjectRepository {
@@ -67,12 +66,4 @@ class SubjectRepositoryImpl(private val subjectDao: SubjectDao): SubjectReposito
         runCatchingDb {
             if (deleteStudies) subjectDao.deleteSubjectWithStudies(id) else subjectDao.deleteSubject(id)
         }
-
-    private inline fun <T> runCatchingDb(block: () -> T): Result<T> = try {
-        Result.success(block())
-    } catch (err: CancellationException) {
-        throw err
-    } catch (err: Exception) {
-        Result.failure(err)
-    }
 }

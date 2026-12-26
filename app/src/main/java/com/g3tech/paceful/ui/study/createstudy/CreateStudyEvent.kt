@@ -9,9 +9,8 @@ sealed interface CreateStudyEvent {
     data class DeadlineChanged(val selectedDate: LocalDate): CreateStudyEvent
     data class StartDateChanged(val selectedDate: LocalDate): CreateStudyEvent
     data class SubjectChanged(val subject: SubjectToSelect?): CreateStudyEvent
-    data class TopicNameChanged(val topicName: String): CreateStudyEvent
-    data class TopicDeadlineChanged(val topicDeadline: LocalDate): CreateStudyEvent
-    data object AddTopic: CreateStudyEvent
+    data class AddTopic(val topic: CreateTopic): CreateStudyEvent
+    data class EditTopic(val index: Int, val topic: CreateTopic): CreateStudyEvent
     data class RemoveTopic(val topic: CreateTopic): CreateStudyEvent
     data object SaveFailedMessageShown: CreateStudyEvent
     data object Save: CreateStudyEvent

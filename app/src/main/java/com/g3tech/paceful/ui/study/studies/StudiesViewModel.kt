@@ -141,6 +141,16 @@ class StudiesViewModel(
             }
 
             StudiesEvent.NewStudyClick -> navigator.navigateTo(Routes.CreateStudyScreen)
+
+            is StudiesEvent.StudyClick ->
+                navigator.navigateTo(Routes.StudyDetailScreen(studyId = event.studyId))
+
+            StudiesEvent.Refresh -> {
+                if (!_state.value.isLoading) {
+                    loadSubjects()
+                    loadStudies(resetPage = true)
+                }
+            }
         }
     }
 

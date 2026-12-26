@@ -28,5 +28,8 @@ sealed interface Routes : NavKey {
     data class SubjectDetailScreen(val subjectId: Long) : Routes
 
     @Serializable
+    data class StudyDetailScreen(val studyId: Long) : Routes
+
+    @Serializable
     data object SettingsScreen : Routes
 }

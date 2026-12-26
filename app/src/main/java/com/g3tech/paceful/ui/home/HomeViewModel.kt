@@ -41,6 +41,11 @@ class HomeViewModel(
         when (event) {
             is HomeScreenEvent.NewStudyClick -> navigator.navigateTo(Routes.CreateStudyScreen)
             is HomeScreenEvent.NewSubjectClick -> navigator.navigateTo(Routes.CreateSubjectScreen)
+            is HomeScreenEvent.StudyClick ->
+                navigator.navigateTo(Routes.StudyDetailScreen(studyId = event.studyId))
+
+            HomeScreenEvent.Refresh -> if (!_state.value.isLoading) loadData()
+
             is HomeScreenEvent.ViewAllClick -> navigator.navigateTo(Routes.StudyScreen(
                 subjectId = event.subjectId,
                 status = event.status,

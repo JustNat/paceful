@@ -29,7 +29,8 @@ import com.g3tech.paceful.ui.theme.AppTheme
 fun StudySection(
     title: String,
     studies: List<StudySummary>,
-    onViewAllClick: () -> Unit
+    onViewAllClick: () -> Unit,
+    onStudyClick: (Long) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -73,8 +74,13 @@ fun StudySection(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(studies) { studySummary ->
-                StudyCard(study = studySummary.study, studySummary.topics, subjectName = studySummary.subject?.name)
+            items(studies, key = { it.study.id }) { studySummary ->
+                StudyCard(
+                    study = studySummary.study,
+                    topics = studySummary.topics,
+                    subjectName = studySummary.subject?.name,
+                    onClick = { onStudyClick(studySummary.study.id) },
+                )
             }
         }
     }
@@ -87,7 +93,8 @@ fun StudySectionPreview(){
         StudySection(
             title = "Urgent",
             studies = emptyList(),
-            onViewAllClick = {}
+            onViewAllClick = {},
+            onStudyClick = {},
         )
     }
 }

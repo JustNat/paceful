@@ -1,7 +1,9 @@
 package com.g3tech.paceful.ui.subject.detail.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,6 +28,7 @@ import com.g3tech.paceful.ui.subject.subjects.components.StatChip
 import com.g3tech.paceful.ui.subject.subjects.components.SubjectProgressBar
 import com.g3tech.paceful.ui.utils.getLocalizedDateFormatter
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ProgressCard(subject: SubjectSummary) {
     val formatter = getLocalizedDateFormatter()
@@ -66,7 +69,10 @@ internal fun ProgressCard(subject: SubjectSummary) {
                     ),
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 StatChip(R.drawable.check_24, stringResource(R.string.done_count, subject.doneStudies))
                 StatChip(R.drawable.pending_24, stringResource(R.string.pending_count, subject.pendingStudies))
                 StatChip(R.drawable.study_24, stringResource(R.string.topics_count, subject.topicsCount))

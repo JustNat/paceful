@@ -1,4 +1,4 @@
-package com.g3tech.paceful.ui.study.createstudy.components
+package com.g3tech.paceful.ui.shared
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,8 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.g3tech.paceful.R
 import com.g3tech.paceful.domain.model.input.subject.SubjectToSelect
-import com.g3tech.paceful.ui.study.createstudy.CreateStudyEvent
-import kotlin.collections.forEach
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,13 +23,17 @@ fun SubjectsDropdown(
     onExpandedChange: (Boolean) -> Unit,
     selectedSubject: SubjectToSelect?,
     subjects: List<SubjectToSelect>,
-    onEvent: (CreateStudyEvent) -> Unit
+    onSubjectSelected: (SubjectToSelect?) -> Unit,
+    modifier: Modifier = Modifier,
+    label: String = "${stringResource(R.string.subject)} (${stringResource(R.string.optional)})",
+    selectedSubjectName: String? = selectedSubject?.name,
 ) {
     ExposedDropdownMenuBox(
+        modifier = modifier,
         expanded = isExpanded,
         onExpandedChange = onExpandedChange,
     ) {
-        val hintText = selectedSubject?.name
+        val hintText = selectedSubjectName
             ?: stringResource(R.string.no_subject_selected)
 
         OutlinedTextField(
@@ -44,7 +46,7 @@ fun SubjectsDropdown(
             value = hintText,
             onValueChange = {},
             readOnly = true,
-            label = { Text("${stringResource(R.string.subject)} (${stringResource(R.string.optional)})") },
+            label = { Text(label) },
             placeholder = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isExpanded) },
         )
 
@@ -58,7 +60,7 @@ fun SubjectsDropdown(
             DropdownMenuItem(
                 text = { Text(nullOptionText) },
                 onClick = {
-                    onEvent(CreateStudyEvent.SubjectChanged(null))
+                    onSubjectSelected(null)
                     onExpandedChange(false)
                 }
             )
@@ -84,7 +86,7 @@ fun SubjectsDropdown(
                         }
                     },
                     onClick = {
-                        onEvent(CreateStudyEvent.SubjectChanged(subject))
+                        onSubjectSelected(subject)
                         onExpandedChange(false)
                     }
                 )

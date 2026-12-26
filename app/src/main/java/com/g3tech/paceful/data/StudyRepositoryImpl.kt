@@ -4,6 +4,10 @@ import com.g3tech.paceful.data.db.daos.StudyDao
 import com.g3tech.paceful.data.db.daos.SubjectDao
 import com.g3tech.paceful.data.db.entities.toDbEntity
 import com.g3tech.paceful.domain.model.StudiesSummary
+import com.g3tech.paceful.domain.model.StudyDetails
+import com.g3tech.paceful.domain.model.Topic
+import com.g3tech.paceful.domain.model.input.CreateTopic
+import java.time.LocalDate
 import com.g3tech.paceful.domain.model.StudySummary
 import com.g3tech.paceful.domain.model.StudyStatus
 import com.g3tech.paceful.domain.model.input.CreateStudy
@@ -89,4 +93,42 @@ class StudyRepositoryImpl(
             Result.failure(err)
         }
     }
+
+    override suspend fun getStudy(id: Long): Result<StudyDetails> = runCatchingDb {
+        studyDao.getStudyDetails(id)?.toModel()
+            ?: throw NoSuchElementException("Study $id not found")
+    }
+
+    override suspend fun updateStudyName(id: Long, name: String): Result<Unit> =
+        runCatchingDb { studyDao.updateName(id, name) }
+
+    override suspend fun updateStudyDeadline(id: Long, deadline: LocalDate): Result<Unit> =
+        runCatchingDb { studyDao.updateDeadline(id, deadline) }
+
+    override suspend fun updateStudyStartDate(id: Long, startDate: LocalDate): Result<Unit> =
+        runCatchingDb { studyDao.updateStartDate(id, startDate) }
+
+    override suspend fun updateStudyStatus(id: Long, status: StudyStatus): Result<Unit> =
+        runCatchingDb { studyDao.updateStatus(id, status.id) }
+
+    override suspend fun updateStudySubject(id: Long, subjectId: Long?): Result<Unit> =
+        runCatchingDb { studyDao.updateSubject(id, subjectId) }
+
+    override suspend fun deleteStudy(id: Long): Result<Unit> =
+        runCatchingDb { studyDao.deleteStudy(id) }
+
+    override suspend fun addTopic(studyId: Long, topic: CreateTopic): Result<Topic> = runCatchingDb {
+        val entity = topic.toDbEntity().copy(studyId = studyId)
+        val id = studyDao.insertTopic(entity)
+        entity.copy(id = id).toModel()
+    }
+
+    override suspend fun updateTopicName(id: Long, name: String): Result<Unit> =
+        runCatchingDb { studyDao.updateTopicName(id, name) }
+
+    override suspend fun updateTopicDeadline(id: Long, deadline: LocalDate?): Result<Unit> =
+        runCatchingDb { studyDao.updateTopicDeadline(id, deadline) }
+
+    override suspend fun deleteTopic(id: Long): Result<Unit> =
+        runCatchingDb { studyDao.deleteTopic(id) }
 }

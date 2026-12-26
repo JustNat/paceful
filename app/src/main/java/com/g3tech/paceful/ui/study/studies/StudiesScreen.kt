@@ -42,7 +42,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import com.g3tech.paceful.R
 import com.g3tech.paceful.domain.model.StudyStatus
-import com.g3tech.paceful.ui.study.studies.components.FilterPill
+import com.g3tech.paceful.ui.shared.FilterPill
 import com.g3tech.paceful.ui.study.studies.components.NoStudiesContent
 import com.g3tech.paceful.ui.shared.SearchBar
 import com.g3tech.paceful.ui.study.studies.components.StudyListCard
@@ -68,6 +68,9 @@ fun StudiesScreen(
     val isStudiesEmpty = state.studies.isEmpty()
     val isLoading = state.isLoading
     val hasNoStudiesAtAll = isStudiesEmpty && !isLoading && !state.hasActiveFilters
+
+    // Returning from the detail screen re-enters composition: reload since cards may have changed.
+    LaunchedEffect(Unit) { onEvent(StudiesEvent.Refresh) }
 
     LaunchedEffect(shouldLoadMore) {
         if (shouldLoadMore) onEvent(StudiesEvent.LoadMore)
@@ -184,10 +187,11 @@ fun StudiesScreen(
             } else {
                 items(
                     items = state.studies,
-                    key = { summary -> summary.study.name + summary.study.deadline.toString() },
+                    key = { summary -> summary.study.id },
                 ) { summary ->
                     StudyListCard(
                         studySummary = summary,
+                        onClick = { onEvent(StudiesEvent.StudyClick(summary.study.id)) },
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                     )
                 }

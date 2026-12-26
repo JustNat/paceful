@@ -12,4 +12,6 @@ sealed interface HomeScreenEvent {
     ) : HomeScreenEvent
     data object NewSubjectClick : HomeScreenEvent
     data object NewStudyClick : HomeScreenEvent
+    data class StudyClick(val studyId: Long) : HomeScreenEvent
+    data object Refresh : HomeScreenEvent
 }

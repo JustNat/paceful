@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,12 +39,14 @@ import com.g3tech.paceful.ui.utils.getLocalizedDateFormatter
 @Composable
 fun StudyListCard(
     studySummary: StudySummary,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val isDone = studySummary.study.status == StudyStatus.DONE
     val dateFormatter = getLocalizedDateFormatter()
 
     Card(
+        onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .graphicsLayer { alpha = if (isDone) 0.75f else 1f },
@@ -122,13 +123,12 @@ fun StudyListCard(
                     }
 
                     if (!isDone) {
-                        IconButton(onClick = {}) {
-                            Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.arrow_forward_24),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        Icon(
+                            modifier = Modifier.padding(12.dp),
+                            imageVector = ImageVector.vectorResource(R.drawable.arrow_forward_24),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }

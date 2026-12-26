@@ -31,6 +31,8 @@
     <string name="or">Ou</string>
 
     <string name="add_topic">Adicionar tópico</string>
+    <string name="edit">Editar</string>
+    <string name="edit_topic">Editar tópico</string>
 
     <string name="due">Prazo</string>
     <string name="due_date">Prazo final</string>
@@ -107,7 +109,13 @@
     <string name="delete_subject_keep_studies">Manter estudos sem matéria</string>
     <string name="delete_subject_with_studies">Excluir matéria e estudos</string>
     <string name="delete">Excluir</string>
-    <string name="subject_name_required">O nome é obrigatório</string>
+    <string name="name_required">O nome é obrigatório</string>
     <string name="done_count">%d Concluídos</string>
     <string name="back">Voltar</string>
+    <string name="study_details">Detalhes do estudo</string>
+    <string name="delete_study">Excluir estudo</string>
+    <string name="delete_study_title">Excluir estudo?</string>
+    <string name="delete_study_message">\"%s\" e seus tópicos serão excluídos permanentemente.</string>
+    <string name="add_deadline">Adicionar prazo</string>
+    <string name="clear_deadline">Limpar prazo</string>
 </resources>

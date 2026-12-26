@@ -30,6 +30,8 @@
     <string name="or">Or</string>
 
     <string name="add_topic">Add topic</string>
+    <string name="edit">Edit</string>
+    <string name="edit_topic">Edit topic</string>
 
     <string name="due">Due</string>
     <string name="due_date">Due date</string>
@@ -106,7 +108,13 @@
     <string name="delete_subject_keep_studies">Keep studies without subject</string>
     <string name="delete_subject_with_studies">Delete subject and studies</string>
     <string name="delete">Delete</string>
-    <string name="subject_name_required">Name is required</string>
+    <string name="name_required">Name is required</string>
     <string name="done_count">%d Done</string>
     <string name="back">Back</string>
+    <string name="study_details">Study details</string>
+    <string name="delete_study">Delete study</string>
+    <string name="delete_study_title">Delete study?</string>
+    <string name="delete_study_message">\"%s\" and its topics will be permanently deleted.</string>
+    <string name="add_deadline">Add deadline</string>
+    <string name="clear_deadline">Clear deadline</string>
 </resources>

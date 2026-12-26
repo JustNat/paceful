@@ -10,11 +10,9 @@ data class CreateStudyState(
     val startDate: LocalDate = LocalDate.now(),
     val selectedSubject: SubjectToSelect? = null,
 
-    val currentTopic: CreateTopic = CreateTopic(name = "", null),
     val subjectOptions: List<SubjectToSelect> = emptyList(),
     val topics: List<CreateTopic>? = null,
 
-    val canAddTopic: Boolean = false,
     val canSave: Boolean = false,
     val isLoading: Boolean = false,
     val saveFailed: Boolean = false
