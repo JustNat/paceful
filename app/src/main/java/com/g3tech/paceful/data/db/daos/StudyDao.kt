@@ -11,6 +11,7 @@ import com.g3tech.paceful.data.db.entities.StudyDetailsWithTopics
 import com.g3tech.paceful.data.db.entities.StudyWithSubject
 import com.g3tech.paceful.data.db.entities.SummaryStudy
 import com.g3tech.paceful.data.db.entities.Topic
+import com.g3tech.paceful.domain.model.UnarchiveSubjectAction
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -32,21 +33,21 @@ interface StudyDao {
     }
 
     @Transaction
-    @Query("SELECT * FROM study WHERE id = :id AND archived = 0")
-    suspend fun queryStudyDetails(id: Long): StudyDetails?
+    @Query("SELECT * FROM study WHERE id = :id AND archived = :archived")
+    suspend fun queryStudyDetails(id: Long, archived: Boolean): StudyDetails?
 
     @Transaction
-    suspend fun getStudyDetails(id: Long): StudyDetailsWithTopics? {
-        val details = queryStudyDetails(id) ?: return null
-        return StudyDetailsWithTopics(details, getActiveTopics(listOf(id)))
+    suspend fun getStudyDetails(id: Long, archived: Boolean = false): StudyDetailsWithTopics? {
+        val details = queryStudyDetails(id, archived) ?: return null
+        return StudyDetailsWithTopics(details, getActiveTopics(listOf(id), archived))
     }
 
-    @Query("SELECT * FROM topic WHERE study_id IN (:studyIds) AND archived = 0 ORDER BY id")
-    suspend fun getActiveTopics(studyIds: List<Long>): List<Topic>
+    @Query("SELECT * FROM topic WHERE study_id IN (:studyIds) AND archived = :archived ORDER BY id")
+    suspend fun getActiveTopics(studyIds: List<Long>, archived: Boolean = false): List<Topic>
 
-    suspend fun List<StudyWithSubject>.withActiveTopics(): List<SummaryStudy> {
+    suspend fun List<StudyWithSubject>.withActiveTopics(archived: Boolean = false): List<SummaryStudy> {
         if (isEmpty()) return emptyList()
-        val topicsByStudy = getActiveTopics(map { it.study.id }).groupBy { it.studyId }
+        val topicsByStudy = getActiveTopics(map { it.study.id }, archived).groupBy { it.studyId }
         return map { SummaryStudy(it.study, topicsByStudy[it.study.id].orEmpty(), it.subject) }
     }
 
@@ -78,6 +79,33 @@ interface StudyDao {
         markTopicsArchivedByStudy(id)
     }
 
+    @Query("UPDATE study SET archived = 0 WHERE id = :id")
+    suspend fun markStudyUnarchived(id: Long)
+
+    @Query("UPDATE topic SET archived = 0 WHERE study_id = :studyId")
+    suspend fun markTopicsUnarchivedByStudy(studyId: Long)
+
+    @Query("UPDATE subject SET archived = 0 WHERE id = (SELECT subject FROM study WHERE id = :id)")
+    suspend fun unarchiveSubjectOfStudy(id: Long)
+
+    @Query("UPDATE study SET subject = NULL WHERE id = :id")
+    suspend fun detachStudyFromSubject(id: Long)
+
+    /**
+     * Restores the study and all of its topics. [subjectAction] decides what happens when the
+     * study's subject is still archived: restore only that subject row, or drop the link.
+     */
+    @Transaction
+    suspend fun unarchiveStudy(id: Long, subjectAction: UnarchiveSubjectAction = UnarchiveSubjectAction.NONE) {
+        when (subjectAction) {
+            UnarchiveSubjectAction.NONE -> Unit
+            UnarchiveSubjectAction.UNARCHIVE_SUBJECT -> unarchiveSubjectOfStudy(id)
+            UnarchiveSubjectAction.DETACH -> detachStudyFromSubject(id)
+        }
+        markStudyUnarchived(id)
+        markTopicsUnarchivedByStudy(id)
+    }
+
     @Insert
     suspend fun insertTopic(topic: Topic): Long
 
@@ -87,8 +115,8 @@ interface StudyDao {
     @Query("UPDATE topic SET deadline = :deadline WHERE id = :id")
     suspend fun updateTopicDeadline(id: Long, deadline: LocalDate?)
 
-    @Query("UPDATE topic SET archived = 1 WHERE id = :id")
-    suspend fun archiveTopic(id: Long)
+    @Query("DELETE FROM topic WHERE id = :id")
+    suspend fun deleteTopic(id: Long)
 
     @Transaction
     @Query(
@@ -147,7 +175,7 @@ interface StudyDao {
     @Query("""
         SELECT * FROM study
         WHERE status IN (:statusIds)
-        AND archived = 0
+        AND archived = :archived
         AND (:searchQuery IS NULL OR name LIKE '%' || :searchQuery || '%')
         AND (:startDate IS NULL OR deadline >= :startDate)
         AND (:endDate IS NULL OR deadline <= :endDate)
@@ -156,6 +184,7 @@ interface StudyDao {
         LIMIT :limit OFFSET :offset
     """)
     suspend fun queryStudies(
+        archived: Boolean,
         statusIds: List<Long>,
         searchQuery: String?,
         startDate: String?,
@@ -174,9 +203,10 @@ interface StudyDao {
         subjectId: Long?,
         limit: Int,
         offset: Int,
+        archived: Boolean = false,
     ): List<SummaryStudy> = queryStudies(
-        statusIds, searchQuery, startDate, endDate, subjectId, limit, offset
-    ).withActiveTopics()
+        archived, statusIds, searchQuery, startDate, endDate, subjectId, limit, offset
+    ).withActiveTopics(archived)
 
     @Query(
         """

@@ -16,12 +16,13 @@ import java.time.LocalDate
 
 class SubjectDetailViewModel(
     private val subjectId: Long,
+    private val archived: Boolean,
     private val subjectRepository: SubjectRepository,
     private val navigator: Navigator<NavKey>,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(SubjectDetailState())
-    val state = _state.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SubjectDetailState())
+    private val _state = MutableStateFlow(SubjectDetailState(readOnly = archived))
+    val state = _state.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
 
     init {
         load()
@@ -29,13 +30,14 @@ class SubjectDetailViewModel(
 
     private fun load() {
         viewModelScope.launch {
-            subjectRepository.getSubject(subjectId)
+            subjectRepository.getSubject(subjectId, archived)
                 .onSuccess { subject -> _state.update { it.copy(subject = subject, isLoading = false) } }
                 .onFailure { _state.update { it.copy(isLoading = false, saveFailed = true) } }
         }
     }
 
     fun onEvent(event: SubjectDetailEvent) {
+        if (archived && event.isEdit()) return
         when (event) {
             is SubjectDetailEvent.EditingChanged -> _state.update {
                 when {
@@ -53,6 +55,7 @@ class SubjectDetailViewModel(
             SubjectDetailEvent.ArchiveClick -> _state.update { it.copy(isArchiveDialogVisible = true) }
             SubjectDetailEvent.DismissArchiveDialog -> _state.update { it.copy(isArchiveDialogVisible = false) }
             is SubjectDetailEvent.ConfirmArchive -> archive(archiveStudies = !event.keepStudies)
+            SubjectDetailEvent.UnarchiveClick -> unarchive()
             SubjectDetailEvent.ViewStudiesClick ->
                 navigator.navigateTo(Routes.StudyScreen(subjectId = subjectId))
 
@@ -105,6 +108,25 @@ class SubjectDetailViewModel(
                     state.copy(subject = state.subject?.let(revert), saveFailed = true)
                 }
             }
+        }
+    }
+
+    private fun SubjectDetailEvent.isEdit() = when (this) {
+        is SubjectDetailEvent.EditingChanged,
+        is SubjectDetailEvent.NameCommitted,
+        is SubjectDetailEvent.DescriptionCommitted,
+        is SubjectDetailEvent.DeadlineSelected,
+        SubjectDetailEvent.ArchiveClick,
+        is SubjectDetailEvent.ConfirmArchive,
+        SubjectDetailEvent.ViewStudiesClick -> true
+        else -> false
+    }
+
+    private fun unarchive() {
+        viewModelScope.launch {
+            subjectRepository.unarchiveSubject(subjectId)
+                .onSuccess { navigator.goBack() }
+                .onFailure { _state.update { it.copy(saveFailed = true) } }
         }
     }
 

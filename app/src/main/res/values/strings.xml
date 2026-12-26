@@ -119,4 +119,37 @@
     <string name="archive_study_message">\"%s\" and its topics will be archived.</string>
     <string name="add_deadline">Add deadline</string>
     <string name="clear_deadline">Clear deadline</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_about">About</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_study_lead_time">Notify before study deadline</string>
+    <string name="settings_subject_lead_time">Notify before subject deadline</string>
+    <string name="settings_version">Version</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="language_system">System</string>
+    <string name="language_portuguese">Português</string>
+    <string name="language_english">English</string>
+    <string name="lead_time_off">Off</string>
+    <string name="lead_time_same_day">On the day</string>
+    <string name="lead_time_one_week">1 week before</string>
+    <plurals name="lead_time_days_before">
+        <item quantity="one">%d day before</item>
+        <item quantity="other">%d days before</item>
+    </plurals>
+    <string name="language_requires_android_13">Changing the language requires Android 13 or higher</string>
+    <string name="settings_archived">Archived</string>
+    <string name="archived_studies">Archived studies</string>
+    <string name="archived_subjects">Archived subjects</string>
+    <string name="unarchive">Unarchive</string>
+    <string name="unarchive_failed">Could not unarchive. Try again later</string>
+    <string name="no_archived_studies">No archived studies</string>
+    <string name="no_archived_subjects">No archived subjects</string>
+    <string name="unarchive_subject_title">Subject archived</string>
+    <string name="unarchive_subject_message">The subject of \"%s\" is still archived. What do you want to do?</string>
+    <string name="unarchive_subject_also">Unarchive subject too</string>
+    <string name="unarchive_remove_link">Remove link</string>
 </resources>

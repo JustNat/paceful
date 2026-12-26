@@ -52,7 +52,7 @@ fun SubjectDetailScreen(
             DetailTopAppBar(
                 title = stringResource(R.string.subject_details),
                 onBack = { onEvent(SubjectDetailEvent.GoBack) },
-                onDelete = if (state.subject != null) {
+                onDelete = if (state.subject != null && !state.readOnly) {
                     { onEvent(SubjectDetailEvent.ArchiveClick) }
                 } else null,
                 deleteContentDescription = stringResource(R.string.archive_subject),

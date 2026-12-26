@@ -42,17 +42,18 @@ internal fun StudyTopicsSection(
     editingField: StudyField?,
     onEvent: (StudyDetailEvent) -> Unit,
     modifier: Modifier = Modifier,
+    readOnly: Boolean = false,
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(text = stringResource(R.string.topics), style = MaterialTheme.typography.titleLarge)
 
         var showDialog by rememberSaveable { mutableStateOf(false) }
         var editingTopicId by rememberSaveable { mutableStateOf<Long?>(null) }
-        AddTopicButton(onClick = {
+        if (!readOnly) AddTopicButton(onClick = {
             editingTopicId = null
             showDialog = true
         })
-        if (showDialog) {
+        if (showDialog && !readOnly) {
             val editingTopic = topics.find { it.id == editingTopicId }
             TopicDialog(
                 isEditing = editingTopic != null,
@@ -104,15 +105,20 @@ internal fun StudyTopicsSection(
                         editingTopicId = topic.id
                         showDialog = true
                     }
-                    SwipeActionBox(
-                        onDelete = { onEvent(StudyDetailEvent.RemoveTopic(topic.id)) },
-                        onEdit = openEdit,
-                        deleteLabel = R.string.archive,
-                    ) {
+                    val card = @Composable {
                         CreateTopicCard(
                             topic = CreateTopic(name = topic.name, deadline = topic.deadline),
-                            onClick = openEdit,
+                            onClick = if (readOnly) ({}) else openEdit,
                         )
+                    }
+                    if (readOnly) {
+                        card()
+                    } else {
+                        SwipeActionBox(
+                            onDelete = { onEvent(StudyDetailEvent.RemoveTopic(topic.id)) },
+                            onEdit = openEdit,
+                            deleteLabel = R.string.delete,
+                        ) { card() }
                     }
                 }
             }

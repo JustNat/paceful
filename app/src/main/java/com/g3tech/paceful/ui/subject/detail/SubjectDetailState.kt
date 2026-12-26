@@ -11,4 +11,6 @@ data class SubjectDetailState(
     val isArchiveDialogVisible: Boolean = false,
     val saveFailed: Boolean = false,
     val nameError: Boolean = false,
+    /** Archived subject: shown without editing, only "unarchive" is available. */
+    val readOnly: Boolean = false,
 )

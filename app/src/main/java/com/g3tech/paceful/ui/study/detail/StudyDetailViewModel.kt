@@ -6,6 +6,7 @@ import androidx.navigation3.runtime.NavKey
 import com.g3tech.paceful.domain.model.StudyDetails
 import com.g3tech.paceful.domain.model.StudyStatus
 import com.g3tech.paceful.domain.model.Topic
+import com.g3tech.paceful.domain.model.UnarchiveSubjectAction
 import com.g3tech.paceful.domain.model.input.CreateTopic
 import com.g3tech.paceful.domain.model.input.subject.PartialSubject
 import com.g3tech.paceful.domain.model.input.subject.SubjectToSelect
@@ -21,13 +22,14 @@ import java.time.LocalDate
 
 class StudyDetailViewModel(
     private val studyId: Long,
+    private val archived: Boolean,
     private val studyRepository: StudyRepository,
     private val subjectRepository: SubjectRepository,
     private val navigator: Navigator<NavKey>,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(StudyDetailState())
-    val state = _state.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), StudyDetailState())
+    private val _state = MutableStateFlow(StudyDetailState(readOnly = archived))
+    val state = _state.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
 
     init {
         load()
@@ -35,10 +37,11 @@ class StudyDetailViewModel(
 
     private fun load() {
         viewModelScope.launch {
-            studyRepository.getStudy(studyId)
+            studyRepository.getStudy(studyId, archived)
                 .onSuccess { study -> _state.update { it.copy(study = study, isLoading = false) } }
                 .onFailure { _state.update { it.copy(isLoading = false, saveFailed = true) } }
         }
+        if (archived) return
         viewModelScope.launch {
             subjectRepository.getSubjectsToSelect()
                 .onSuccess { subjects -> _state.update { it.copy(subjectOptions = subjects) } }
@@ -46,6 +49,7 @@ class StudyDetailViewModel(
     }
 
     fun onEvent(event: StudyDetailEvent) {
+        if (archived && event.isEdit()) return
         when (event) {
             is StudyDetailEvent.EditingChanged -> _state.update {
                 when {
@@ -70,6 +74,19 @@ class StudyDetailViewModel(
             StudyDetailEvent.ArchiveClick -> _state.update { it.copy(isArchiveDialogVisible = true) }
             StudyDetailEvent.DismissArchiveDialog -> _state.update { it.copy(isArchiveDialogVisible = false) }
             StudyDetailEvent.ConfirmArchive -> archive()
+            StudyDetailEvent.UnarchiveClick -> {
+                if (_state.value.study?.subject?.archived == true) {
+                    _state.update { it.copy(isSubjectChoiceDialogVisible = true) }
+                } else {
+                    unarchive(UnarchiveSubjectAction.NONE)
+                }
+            }
+            is StudyDetailEvent.ConfirmUnarchive -> {
+                _state.update { it.copy(isSubjectChoiceDialogVisible = false) }
+                unarchive(event.subjectAction)
+            }
+            StudyDetailEvent.DismissSubjectChoice ->
+                _state.update { it.copy(isSubjectChoiceDialogVisible = false) }
             StudyDetailEvent.SaveFailedMessageShown -> _state.update { it.copy(saveFailed = false) }
             StudyDetailEvent.GoBack -> navigator.goBack()
         }
@@ -173,7 +190,7 @@ class StudyDetailViewModel(
                     topics = details.topics.toMutableList().apply { add(index.coerceAtMost(size), removed) },
                 )
             },
-        ) { studyRepository.archiveTopic(topicId) }
+        ) { studyRepository.deleteTopic(topicId) }
     }
 
     private fun StudyDetails.updateTopic(topicId: Long, transform: (Topic) -> Topic) =
@@ -192,6 +209,30 @@ class StudyDetailViewModel(
                     state.copy(study = state.study?.let(revert), saveFailed = true)
                 }
             }
+        }
+    }
+
+    private fun StudyDetailEvent.isEdit() = when (this) {
+        is StudyDetailEvent.EditingChanged,
+        is StudyDetailEvent.NameCommitted,
+        is StudyDetailEvent.DeadlineSelected,
+        is StudyDetailEvent.StartDateSelected,
+        is StudyDetailEvent.StatusSelected,
+        is StudyDetailEvent.SubjectSelected,
+        is StudyDetailEvent.AddTopic,
+        is StudyDetailEvent.TopicNameCommitted,
+        is StudyDetailEvent.TopicDeadlineSelected,
+        is StudyDetailEvent.RemoveTopic,
+        StudyDetailEvent.ArchiveClick,
+        StudyDetailEvent.ConfirmArchive -> true
+        else -> false
+    }
+
+    private fun unarchive(subjectAction: UnarchiveSubjectAction) {
+        viewModelScope.launch {
+            studyRepository.unarchiveStudy(studyId, subjectAction)
+                .onSuccess { navigator.goBack() }
+                .onFailure { _state.update { it.copy(saveFailed = true) } }
         }
     }
 

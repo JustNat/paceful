@@ -13,8 +13,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
+import com.g3tech.paceful.ui.archived.ArchivedStudiesScreen
+import com.g3tech.paceful.ui.archived.ArchivedStudiesViewModel
+import com.g3tech.paceful.ui.archived.ArchivedSubjectsScreen
+import com.g3tech.paceful.ui.archived.ArchivedSubjectsViewModel
 import com.g3tech.paceful.ui.home.HomeScreen
 import com.g3tech.paceful.ui.home.HomeViewModel
+import com.g3tech.paceful.ui.settings.SettingsScreen
+import com.g3tech.paceful.ui.settings.SettingsViewModel
 import com.g3tech.paceful.ui.shared.bottomappbar.BottomAppBar
 import com.g3tech.paceful.ui.study.createstudy.CreateStudyScreen
 import com.g3tech.paceful.ui.study.createstudy.CreateStudyViewModel
@@ -66,21 +72,33 @@ fun NavigationRoot() {
             }
 
             is Routes.SubjectDetailScreen -> NavEntry(key) {
-                val viewModel: SubjectDetailViewModel = koinViewModel { parametersOf(key.subjectId) }
+                val viewModel: SubjectDetailViewModel = koinViewModel { parametersOf(key.subjectId, key.archived) }
                 val state by viewModel.state.collectAsStateWithLifecycle()
                 SubjectDetailScreen(state = state, onEvent = viewModel::onEvent)
             }
 
             is Routes.StudyDetailScreen -> NavEntry(key) {
-                val viewModel: StudyDetailViewModel = koinViewModel { parametersOf(key.studyId) }
+                val viewModel: StudyDetailViewModel = koinViewModel { parametersOf(key.studyId, key.archived) }
                 val state by viewModel.state.collectAsStateWithLifecycle()
                 StudyDetailScreen(state = state, onEvent = viewModel::onEvent)
             }
 
             is Routes.SettingsScreen -> NavEntry(key) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Settings")
-                }
+                val viewModel: SettingsViewModel = koinViewModel()
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                SettingsScreen(state, viewModel::onEvent)
+            }
+
+            is Routes.ArchivedStudiesScreen -> NavEntry(key) {
+                val viewModel: ArchivedStudiesViewModel = koinViewModel()
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                ArchivedStudiesScreen(state, viewModel::onEvent)
+            }
+
+            is Routes.ArchivedSubjectsScreen -> NavEntry(key) {
+                val viewModel: ArchivedSubjectsViewModel = koinViewModel()
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                ArchivedSubjectsScreen(state, viewModel::onEvent)
             }
 
             is Routes.CreateSubjectScreen -> NavEntry(key) {

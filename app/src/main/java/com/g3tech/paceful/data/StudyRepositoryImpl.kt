@@ -6,6 +6,7 @@ import com.g3tech.paceful.data.db.entities.toDbEntity
 import com.g3tech.paceful.domain.model.StudiesSummary
 import com.g3tech.paceful.domain.model.StudyDetails
 import com.g3tech.paceful.domain.model.Topic
+import com.g3tech.paceful.domain.model.UnarchiveSubjectAction
 import com.g3tech.paceful.domain.model.input.CreateTopic
 import java.time.LocalDate
 import com.g3tech.paceful.domain.model.StudySummary
@@ -79,6 +80,7 @@ class StudyRepositoryImpl(
                 subjectId = params.subjectId,
                 limit = params.pageSize,
                 offset = params.page * params.pageSize,
+                archived = params.archived,
             ).map { it.toModel() }
             Result.success(studies)
         } catch (err: Exception) {
@@ -94,8 +96,8 @@ class StudyRepositoryImpl(
         }
     }
 
-    override suspend fun getStudy(id: Long): Result<StudyDetails> = runCatchingDb {
-        studyDao.getStudyDetails(id)?.toModel()
+    override suspend fun getStudy(id: Long, archived: Boolean): Result<StudyDetails> = runCatchingDb {
+        studyDao.getStudyDetails(id, archived)?.toModel()
             ?: throw NoSuchElementException("Study $id not found")
     }
 
@@ -129,6 +131,9 @@ class StudyRepositoryImpl(
     override suspend fun updateTopicDeadline(id: Long, deadline: LocalDate?): Result<Unit> =
         runCatchingDb { studyDao.updateTopicDeadline(id, deadline) }
 
-    override suspend fun archiveTopic(id: Long): Result<Unit> =
-        runCatchingDb { studyDao.archiveTopic(id) }
+    override suspend fun deleteTopic(id: Long): Result<Unit> =
+        runCatchingDb { studyDao.deleteTopic(id) }
+
+    override suspend fun unarchiveStudy(id: Long, subjectAction: UnarchiveSubjectAction): Result<Unit> =
+        runCatchingDb { studyDao.unarchiveStudy(id, subjectAction) }
 }

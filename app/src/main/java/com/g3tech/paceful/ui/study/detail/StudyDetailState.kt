@@ -20,4 +20,7 @@ data class StudyDetailState(
     val saveFailed: Boolean = false,
     val nameError: Boolean = false,
     val subjectOptions: List<SubjectToSelect> = emptyList(),
+    /** Archived study: shown without editing, only "unarchive" is available. */
+    val readOnly: Boolean = false,
+    val isSubjectChoiceDialogVisible: Boolean = false,
 )

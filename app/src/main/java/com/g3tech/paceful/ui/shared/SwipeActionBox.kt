@@ -1,5 +1,6 @@
 package com.g3tech.paceful.ui.shared
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -36,20 +37,22 @@ import com.g3tech.paceful.R
 import com.g3tech.paceful.ui.theme.AppTheme
 
 /**
- * Wraps [content] with swipe actions: end to start deletes ([onDelete]), start to end edits
- * ([onEdit], when not null). A colored background with an icon is revealed progressively while
+ * Wraps [content] with swipe actions: end to start deletes ([onDelete], when not null), start to end
+ * edits ([onEdit], when not null; [editIcon]/[editLabel] can restyle it, e.g. as unarchive). A colored background with an icon is revealed progressively while
  * dragging. Actions only fire once the finger is lifted past the threshold, never while dragging;
  * the edit swipe springs back after firing. With [dismissOnDelete] false the delete swipe also
  * springs back (use when a confirmation dialog decides the deletion).
  */
 @Composable
 fun SwipeActionBox(
-    onDelete: () -> Unit,
+    onDelete: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onEdit: (() -> Unit)? = null,
     shape: Shape = CardDefaults.shape,
     dismissOnDelete: Boolean = true,
     @StringRes deleteLabel: Int = R.string.delete,
+    @DrawableRes editIcon: Int = R.drawable.edit_24,
+    @StringRes editLabel: Int = R.string.edit,
     content: @Composable () -> Unit,
 ) {
     val currentOnDelete by rememberUpdatedState(onDelete)
@@ -64,7 +67,7 @@ fun SwipeActionBox(
         snapshotFlow { state.settledValue }.collect { value ->
             when (value) {
                 SwipeToDismissBoxValue.EndToStart -> {
-                    currentOnDelete()
+                    currentOnDelete?.invoke()
                     if (!dismissOnDelete) state.reset()
                 }
                 SwipeToDismissBoxValue.StartToEnd -> {
@@ -80,6 +83,7 @@ fun SwipeActionBox(
         modifier = modifier,
         state = state,
         enableDismissFromStartToEnd = onEdit != null,
+        enableDismissFromEndToStart = onDelete != null,
         backgroundContent = {
             val direction = state.dismissDirection
             val isEdit = direction == SwipeToDismissBoxValue.StartToEnd
@@ -106,9 +110,9 @@ fun SwipeActionBox(
                         scaleY = 0.6f + 0.4f * progress
                     },
                     imageVector = ImageVector.vectorResource(
-                        if (isEdit) R.drawable.edit_24 else R.drawable.archive
+                        if (isEdit) editIcon else R.drawable.archive
                     ),
-                    contentDescription = stringResource(if (isEdit) R.string.edit else deleteLabel),
+                    contentDescription = stringResource(if (isEdit) editLabel else deleteLabel),
                     tint = if (isEdit) MaterialTheme.colorScheme.onPrimaryContainer
                     else MaterialTheme.colorScheme.onErrorContainer,
                 )

@@ -33,6 +33,7 @@ class SubjectRepositoryImpl(private val subjectDao: SubjectDao): SubjectReposito
     override suspend fun getSubjects(params: GetSubjectsQueryParams): Result<List<SubjectSummary>> {
         return try {
             val subjects = subjectDao.getSubjects(
+                archived = params.archived,
                 searchQuery = if (params.searchQuery.isNullOrBlank()) null else params.searchQuery,
                 startDate = params.startDate?.toString(),
                 endDate = params.endDate?.toString(),
@@ -48,8 +49,8 @@ class SubjectRepositoryImpl(private val subjectDao: SubjectDao): SubjectReposito
     override suspend fun getSubjectsDueCount(startDate: LocalDate, endDate: LocalDate): Result<Int> =
         runCatchingDb { subjectDao.countSubjectsDueBetween(startDate, endDate) }
 
-    override suspend fun getSubject(id: Long): Result<SubjectSummary> = runCatchingDb {
-        subjectDao.getSubjectById(id)?.toModel()
+    override suspend fun getSubject(id: Long, archived: Boolean): Result<SubjectSummary> = runCatchingDb {
+        subjectDao.getSubjectById(id, archived)?.toModel()
             ?: throw NoSuchElementException("Subject $id not found")
     }
 
@@ -66,4 +67,7 @@ class SubjectRepositoryImpl(private val subjectDao: SubjectDao): SubjectReposito
         runCatchingDb {
             subjectDao.archiveSubject(id, archiveStudies)
         }
+
+    override suspend fun unarchiveSubject(id: Long): Result<Unit> =
+        runCatchingDb { subjectDao.unarchiveSubject(id) }
 }

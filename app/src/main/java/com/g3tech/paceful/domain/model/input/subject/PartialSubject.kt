@@ -4,4 +4,5 @@ data class PartialSubject(
     val id: Long,
     val name: String,
     val description: String?,
+    val archived: Boolean = false,
 )

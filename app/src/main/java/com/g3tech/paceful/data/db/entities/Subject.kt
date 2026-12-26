@@ -27,6 +27,7 @@ data class Subject(
             id = this.id,
             name = this.name,
             description = this.description,
+            archived = this.archived,
         )
     }
 }

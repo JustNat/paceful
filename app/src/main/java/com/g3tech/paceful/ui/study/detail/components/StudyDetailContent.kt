@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -36,6 +37,7 @@ internal fun StudyDetailContent(
     onEvent: (StudyDetailEvent) -> Unit,
 ) {
     val study = details.study
+    val editable = !state.readOnly
     var subjectMenuExpanded by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -43,7 +45,7 @@ internal fun StudyDetailContent(
             value = study.name,
             placeholder = stringResource(R.string.name),
             textStyle = MaterialTheme.typography.headlineMedium.copy(fontSize = 30.sp, lineHeight = 36.sp),
-            isEditing = state.editingField == StudyField.Name,
+            isEditing = editable && state.editingField == StudyField.Name,
             onEditingChange = { onEvent(StudyDetailEvent.EditingChanged(StudyField.Name, it)) },
             onCommit = { onEvent(StudyDetailEvent.NameCommitted(it)) },
             singleLine = true,
@@ -66,6 +68,7 @@ internal fun StudyDetailContent(
         StudyStatusSelector(
             selected = study.status,
             onSelected = { onEvent(StudyDetailEvent.StatusSelected(it)) },
+            enabled = editable,
         )
     }
 
@@ -77,6 +80,7 @@ internal fun StudyDetailContent(
         subjects = state.subjectOptions,
         label = stringResource(R.string.subject),
         onSubjectSelected = { onEvent(StudyDetailEvent.SubjectSelected(it)) },
+        enabled = editable,
     )
 
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -87,6 +91,7 @@ internal fun StudyDetailContent(
             DateRow(
                 date = study.startDate,
                 label = stringResource(R.string.start_date),
+                enabled = editable,
                 onClick = { onEvent(StudyDetailEvent.EditingChanged(StudyField.StartDate, true)) },
             )
         }
@@ -98,6 +103,7 @@ internal fun StudyDetailContent(
                 date = study.deadline,
                 label = stringResource(R.string.deadline),
                 highlightOverdue = study.status != StudyStatus.DONE,
+                enabled = editable,
                 onClick = { onEvent(StudyDetailEvent.EditingChanged(StudyField.Deadline, true)) },
             )
         }
@@ -107,14 +113,24 @@ internal fun StudyDetailContent(
         topics = details.topics,
         editingField = state.editingField,
         onEvent = onEvent,
+        readOnly = state.readOnly,
     )
 
     Spacer(Modifier.height(8.dp))
-    OutlinedButton(
-        modifier = Modifier.fillMaxWidth(),
-        onClick = { onEvent(StudyDetailEvent.ArchiveClick) },
-    ) {
-        Text(text = stringResource(R.string.archive_study), color = MaterialTheme.colorScheme.error)
+    if (state.readOnly) {
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { onEvent(StudyDetailEvent.UnarchiveClick) },
+        ) {
+            Text(text = stringResource(R.string.unarchive))
+        }
+    } else {
+        OutlinedButton(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { onEvent(StudyDetailEvent.ArchiveClick) },
+        ) {
+            Text(text = stringResource(R.string.archive_study), color = MaterialTheme.colorScheme.error)
+        }
     }
 }
 

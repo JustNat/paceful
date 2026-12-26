@@ -36,4 +36,24 @@ class MigrationTest {
             }
         }
     }
+
+    @Test
+    fun migrate2To3_deletesOnlyTopicsArchivedOnTheirOwn() {
+        helper.createDatabase(dbName, 2).apply {
+            execSQL("INSERT INTO study_status (id, name) VALUES (1, 'PENDING')")
+            execSQL("INSERT INTO study (id, name, status, subject, deadline, start_date, archived) VALUES (1, 'Active', 1, NULL, '2030-01-01', '2029-01-01', 0)")
+            execSQL("INSERT INTO study (id, name, status, subject, deadline, start_date, archived) VALUES (2, 'Archived', 1, NULL, '2030-01-01', '2029-01-01', 1)")
+            execSQL("INSERT INTO topic (id, name, study_id, deadline, archived) VALUES (1, 'alone', 1, NULL, 1)")
+            execSQL("INSERT INTO topic (id, name, study_id, deadline, archived) VALUES (2, 'kept', 1, NULL, 0)")
+            execSQL("INSERT INTO topic (id, name, study_id, deadline, archived) VALUES (3, 'with study', 2, NULL, 1)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 3, true, MIGRATION_2_3)
+        val ids = mutableListOf<Int>()
+        db.query("SELECT id FROM topic ORDER BY id").use {
+            while (it.moveToNext()) ids += it.getInt(0)
+        }
+        assertEquals(listOf(2, 3), ids)
+    }
 }

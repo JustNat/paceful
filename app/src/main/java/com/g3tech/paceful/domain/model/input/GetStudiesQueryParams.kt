@@ -11,4 +11,5 @@ data class GetStudiesQueryParams(
     val subjectId: Long? = null,
     val page: Int = 0,
     val pageSize: Int = 20,
+    val archived: Boolean = false,
 )

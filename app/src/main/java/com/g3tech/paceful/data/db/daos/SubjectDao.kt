@@ -17,7 +17,7 @@ interface SubjectDao {
 
     @Query(
         """
-        SELECT subject.id, subject.name, subject.description
+        SELECT subject.id, subject.name, subject.description, subject.archived
         FROM subject
         INNER JOIN study ON subject.id = study.subject AND study.archived = 0
         WHERE subject.archived = 0
@@ -44,9 +44,9 @@ interface SubjectDao {
             COUNT(DISTINCT topic.id) AS topicsCount,
             MIN(CASE WHEN study.status != 3 AND study.deadline >= DATE('now') THEN study.deadline END) AS nextStudyDeadline
         FROM subject
-        LEFT JOIN study ON study.subject = subject.id AND study.archived = 0
-        LEFT JOIN topic ON topic.study_id = study.id AND topic.archived = 0
-        WHERE subject.archived = 0
+        LEFT JOIN study ON study.subject = subject.id AND study.archived = :archived
+        LEFT JOIN topic ON topic.study_id = study.id AND topic.archived = :archived
+        WHERE subject.archived = :archived
         AND (:searchQuery IS NULL OR subject.name LIKE '%' || :searchQuery || '%')
         AND (:startDate IS NULL OR subject.deadline >= :startDate)
         AND (:endDate IS NULL OR subject.deadline <= :endDate)
@@ -56,6 +56,7 @@ interface SubjectDao {
         """
     )
     suspend fun getSubjects(
+        archived: Boolean,
         searchQuery: String?,
         startDate: String?,
         endDate: String?,
@@ -72,13 +73,13 @@ interface SubjectDao {
             COUNT(DISTINCT topic.id) AS topicsCount,
             MIN(CASE WHEN study.status != 3 AND study.deadline >= DATE('now') THEN study.deadline END) AS nextStudyDeadline
         FROM subject
-        LEFT JOIN study ON study.subject = subject.id AND study.archived = 0
-        LEFT JOIN topic ON topic.study_id = study.id AND topic.archived = 0
-        WHERE subject.id = :id AND subject.archived = 0
+        LEFT JOIN study ON study.subject = subject.id AND study.archived = :archived
+        LEFT JOIN topic ON topic.study_id = study.id AND topic.archived = :archived
+        WHERE subject.id = :id AND subject.archived = :archived
         GROUP BY subject.id
         """
     )
-    suspend fun getSubjectById(id: Long): SubjectWithStats?
+    suspend fun getSubjectById(id: Long, archived: Boolean = false): SubjectWithStats?
 
     @Query("UPDATE subject SET name = :name WHERE id = :id")
     suspend fun updateName(id: Long, name: String)
@@ -105,6 +106,28 @@ interface SubjectDao {
         """
     )
     suspend fun markTopicsArchivedBySubject(subjectId: Long)
+
+    @Query("UPDATE subject SET archived = 0 WHERE id = :id")
+    suspend fun unarchiveSubjectOnly(id: Long)
+
+    @Query("UPDATE study SET archived = 0 WHERE subject = :subjectId")
+    suspend fun markStudiesUnarchivedBySubject(subjectId: Long)
+
+    @Query(
+        """
+        UPDATE topic SET archived = 0
+        WHERE study_id IN (SELECT id FROM study WHERE subject = :subjectId)
+        """
+    )
+    suspend fun markTopicsUnarchivedBySubject(subjectId: Long)
+
+    /** Restores the subject, the studies still linked to it and the topics of those studies. */
+    @Transaction
+    suspend fun unarchiveSubject(id: Long) {
+        markTopicsUnarchivedBySubject(id)
+        markStudiesUnarchivedBySubject(id)
+        unarchiveSubjectOnly(id)
+    }
 
     @Query("UPDATE study SET subject = NULL WHERE subject = :subjectId")
     suspend fun detachStudiesFromSubject(subjectId: Long)

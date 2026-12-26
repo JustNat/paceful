@@ -19,6 +19,7 @@ internal fun StudyStatusSelector(
     selected: StudyStatus,
     onSelected: (StudyStatus) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     FlowRow(
         modifier = modifier,
@@ -34,7 +35,7 @@ internal fun StudyStatusSelector(
                     StudyStatus.DONE -> stringResource(R.string.done_title)
                 },
                 selected = status == selected,
-                onClick = { onSelected(status) },
+                onClick = { if (enabled) onSelected(status) },
             )
         }
     }

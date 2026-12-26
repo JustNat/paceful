@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -28,12 +29,13 @@ internal fun SubjectDetailContent(
     state: SubjectDetailState,
     onEvent: (SubjectDetailEvent) -> Unit,
 ) {
+    val editable = !state.readOnly
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         InlineEditableText(
             value = subject.name,
             placeholder = stringResource(R.string.name),
             textStyle = MaterialTheme.typography.headlineMedium.copy(fontSize = 30.sp, lineHeight = 36.sp),
-            isEditing = state.editingField == SubjectField.NAME,
+            isEditing = editable && state.editingField == SubjectField.NAME,
             onEditingChange = { onEvent(SubjectDetailEvent.EditingChanged(SubjectField.NAME, it)) },
             onCommit = { onEvent(SubjectDetailEvent.NameCommitted(it)) },
             singleLine = true,
@@ -51,6 +53,7 @@ internal fun SubjectDetailContent(
         date = subject.deadline,
         label = stringResource(R.string.deadline),
         highlightOverdue = true,
+        enabled = editable,
         onClick = { onEvent(SubjectDetailEvent.EditingChanged(SubjectField.DEADLINE, true)) },
     )
 
@@ -58,7 +61,7 @@ internal fun SubjectDetailContent(
         value = subject.description.orEmpty(),
         placeholder = stringResource(R.string.add_description),
         textStyle = MaterialTheme.typography.bodyMedium,
-        isEditing = state.editingField == SubjectField.DESCRIPTION,
+        isEditing = editable && state.editingField == SubjectField.DESCRIPTION,
         onEditingChange = { onEvent(SubjectDetailEvent.EditingChanged(SubjectField.DESCRIPTION, it)) },
         onCommit = { onEvent(SubjectDetailEvent.DescriptionCommitted(it)) },
         textColor = MaterialTheme.colorScheme.onSurface,
@@ -66,7 +69,7 @@ internal fun SubjectDetailContent(
 
     ProgressCard(subject)
 
-    if (subject.totalStudies > 0) {
+    if (subject.totalStudies > 0 && editable) {
         FilledTonalButton(
             modifier = Modifier.fillMaxWidth(),
             onClick = { onEvent(SubjectDetailEvent.ViewStudiesClick) },
@@ -76,13 +79,22 @@ internal fun SubjectDetailContent(
     }
 
     Spacer(Modifier.height(8.dp))
-    OutlinedButton(
-        modifier = Modifier.fillMaxWidth(),
-        onClick = { onEvent(SubjectDetailEvent.ArchiveClick) },
-    ) {
-        Text(
-            text = stringResource(R.string.archive_subject),
-            color = MaterialTheme.colorScheme.error,
-        )
+    if (state.readOnly) {
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { onEvent(SubjectDetailEvent.UnarchiveClick) },
+        ) {
+            Text(text = stringResource(R.string.unarchive))
+        }
+    } else {
+        OutlinedButton(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { onEvent(SubjectDetailEvent.ArchiveClick) },
+        ) {
+            Text(
+                text = stringResource(R.string.archive_subject),
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
     }
 }

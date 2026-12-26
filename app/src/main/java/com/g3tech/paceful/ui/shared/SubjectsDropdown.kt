@@ -27,6 +27,7 @@ fun SubjectsDropdown(
     modifier: Modifier = Modifier,
     label: String = "${stringResource(R.string.subject)} (${stringResource(R.string.optional)})",
     selectedSubjectName: String? = selectedSubject?.name,
+    enabled: Boolean = true,
 ) {
     ExposedDropdownMenuBox(
         modifier = modifier,
@@ -40,7 +41,7 @@ fun SubjectsDropdown(
             modifier = Modifier
                 .menuAnchor(
                     ExposedDropdownMenuAnchorType.PrimaryNotEditable,
-                    enabled = true
+                    enabled = enabled
                 )
                 .fillMaxWidth(),
             value = hintText,

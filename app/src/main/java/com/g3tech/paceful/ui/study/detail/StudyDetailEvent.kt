@@ -1,6 +1,7 @@
 package com.g3tech.paceful.ui.study.detail
 
 import com.g3tech.paceful.domain.model.StudyStatus
+import com.g3tech.paceful.domain.model.UnarchiveSubjectAction
 import com.g3tech.paceful.domain.model.input.subject.SubjectToSelect
 import java.time.LocalDate
 
@@ -18,6 +19,9 @@ sealed interface StudyDetailEvent {
     data class RemoveTopic(val topicId: Long) : StudyDetailEvent
 
     data object ArchiveClick : StudyDetailEvent
+    data object UnarchiveClick : StudyDetailEvent
+    data class ConfirmUnarchive(val subjectAction: UnarchiveSubjectAction) : StudyDetailEvent
+    data object DismissSubjectChoice : StudyDetailEvent
     data object DismissArchiveDialog : StudyDetailEvent
     data object ConfirmArchive : StudyDetailEvent
     data object SaveFailedMessageShown : StudyDetailEvent

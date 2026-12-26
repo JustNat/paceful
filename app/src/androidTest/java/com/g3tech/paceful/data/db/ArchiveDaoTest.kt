@@ -8,6 +8,7 @@ import com.g3tech.paceful.data.db.entities.Study
 import com.g3tech.paceful.data.db.entities.StudyStatus
 import com.g3tech.paceful.data.db.entities.Subject
 import com.g3tech.paceful.data.db.entities.Topic
+import com.g3tech.paceful.domain.model.UnarchiveSubjectAction
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -107,12 +108,13 @@ class ArchiveDaoTest {
     }
 
     @Test
-    fun archiveTopicOnly() = runBlocking {
+    fun deleteTopicRemovesTheRow() = runBlocking {
         study(1, null)
         topic(1, 1)
         topic(2, 1)
-        studyDao.archiveTopic(1)
+        studyDao.deleteTopic(1)
         assertEquals(listOf(2L), studyDao.getStudyDetails(1)!!.topics.map { it.id })
+        assertTrue(studyDao.getActiveTopics(listOf(1), archived = true).isEmpty())
     }
 
     @Test
@@ -121,7 +123,7 @@ class ArchiveDaoTest {
         subject(2, archived = true)
         study(1, 2)
 
-        assertEquals(listOf(1L), subjectDao.getSubjects(null, null, null, 50, 0).map { it.id })
+        assertEquals(listOf(1L), subjectDao.getSubjects(false, null, null, null, 50, 0).map { it.id })
         assertEquals(listOf(1L), subjectDao.getSubjectsToSelect().map { it.id })
         assertTrue(subjectDao.getSummarySubjects().isEmpty())
         assertNull(subjectDao.getSubjectById(2))
@@ -135,7 +137,7 @@ class ArchiveDaoTest {
         study(1, 1, archived = true)
         topic(1, 1, archived = true)
 
-        val s = subjectDao.getSubjects(null, null, null, 50, 0).single()
+        val s = subjectDao.getSubjects(false, null, null, null, 50, 0).single()
         assertEquals(0, s.totalStudies)
         assertEquals(0, s.pendingStudies)
         assertEquals(0, s.topicsCount)
@@ -171,5 +173,92 @@ class ArchiveDaoTest {
         assertEquals(listOf(2L), getStudies().map { it.study.id })
         assertTrue(studyDao.getActiveTopics(listOf(1)).isEmpty())
         assertEquals(1, studyDao.getActiveTopics(listOf(2)).size)
+    }
+
+    private fun archivedStudies(query: String? = null) = runBlocking {
+        studyDao.getStudies(listOf(1, 2, 3, 4), query, null, null, null, 50, 0, archived = true)
+    }
+
+    @Test
+    fun archivedListsOnlyBringArchivedAndFilterByText() = runBlocking {
+        study(1, null)
+        study(2, null, archived = true)
+        study(3, null, archived = true)
+        topic(1, 2, archived = true)
+
+        assertEquals(listOf(2L, 3L), archivedStudies().map { it.study.id }.sorted())
+        assertEquals(listOf(3L), archivedStudies("St3").map { it.study.id })
+        assertEquals(listOf(1L), archivedStudies().first { it.study.id == 2L }.topics!!.map { it.id })
+        assertEquals(listOf(1L), getStudies().map { it.study.id })
+
+        subject(1)
+        subject(2, archived = true)
+        assertEquals(listOf(2L), subjectDao.getSubjects(true, null, null, null, 50, 0).map { it.id })
+        assertEquals(emptyList<Long>(), subjectDao.getSubjects(true, "zzz", null, null, 50, 0).map { it.id })
+        assertNull(subjectDao.getSubjectById(1, archived = true))
+        assertEquals(2L, subjectDao.getSubjectById(2, archived = true)!!.id)
+    }
+
+    @Test
+    fun unarchiveStudyRestoresItsTopics() = runBlocking {
+        study(1, null)
+        topic(1, 1)
+        topic(2, 1)
+        studyDao.archiveStudy(1)
+        assertNull(studyDao.getStudyDetails(1))
+        assertEquals(2, studyDao.getStudyDetails(1, archived = true)!!.topics.size)
+
+        studyDao.unarchiveStudy(1)
+        assertEquals(listOf(1L, 2L), studyDao.getStudyDetails(1)!!.topics.map { it.id })
+        assertNull(studyDao.getStudyDetails(1, archived = true))
+    }
+
+    @Test
+    fun unarchiveSubjectRestoresLinkedStudiesAndTheirTopicsOnly() = runBlocking {
+        subject(1)
+        study(1, 1)
+        study(2, 1)
+        study(3, 1)
+        topic(1, 1)
+        topic(2, 2)
+        topic(3, 3)
+        // study 3 was archived on its own and detached from the subject before the subject went away
+        studyDao.archiveStudy(3)
+        studyDao.updateSubject(3, null)
+        subjectDao.archiveSubject(1, archiveStudies = true)
+        assertTrue(getStudies().isEmpty())
+
+        subjectDao.unarchiveSubject(1)
+        assertEquals(1L, subjectDao.getSubjectById(1)!!.id)
+        assertEquals(listOf(1L, 2L), getStudies().map { it.study.id }.sorted())
+        assertEquals(1, studyDao.getActiveTopics(listOf(1)).size)
+        assertEquals(1, studyDao.getActiveTopics(listOf(2)).size)
+        assertEquals(listOf(3L), archivedStudies().map { it.study.id })
+        assertTrue(studyDao.getActiveTopics(listOf(3)).isEmpty())
+    }
+
+    @Test
+    fun unarchiveStudyWithSubjectActionUnarchive() = runBlocking {
+        subject(1)
+        study(1, 1)
+        study(2, 1)
+        subjectDao.archiveSubject(1, archiveStudies = true)
+
+        studyDao.unarchiveStudy(1, UnarchiveSubjectAction.UNARCHIVE_SUBJECT)
+        assertEquals(1L, subjectDao.getSubjectById(1)!!.id)
+        assertEquals(listOf(1L), getStudies().map { it.study.id })
+        assertEquals(listOf(2L), archivedStudies().map { it.study.id })
+    }
+
+    @Test
+    fun unarchiveStudyWithSubjectActionDetach() = runBlocking {
+        subject(1)
+        study(1, 1)
+        subjectDao.archiveSubject(1, archiveStudies = true)
+
+        studyDao.unarchiveStudy(1, UnarchiveSubjectAction.DETACH)
+        assertNull(getStudies().single().study.subject)
+        assertNull(subjectDao.getSubjectById(1))
+        assertEquals(1L, subjectDao.getSubjectById(1, archived = true)!!.id)
     }
 }

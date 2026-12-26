@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.g3tech.paceful.R
+import com.g3tech.paceful.domain.model.UnarchiveSubjectAction
 import com.g3tech.paceful.ui.shared.DatePickerDialogContent
 import com.g3tech.paceful.ui.shared.ArchiveConfirmationDialog
 import com.g3tech.paceful.ui.shared.ArchiveOption
@@ -47,7 +48,7 @@ fun StudyDetailScreen(
             DetailTopAppBar(
                 title = stringResource(R.string.study_details),
                 onBack = { onEvent(StudyDetailEvent.GoBack) },
-                onDelete = if (state.study != null) {
+                onDelete = if (state.study != null && !state.readOnly) {
                     { onEvent(StudyDetailEvent.ArchiveClick) }
                 } else null,
                 deleteContentDescription = stringResource(R.string.archive_study),
@@ -105,6 +106,22 @@ fun StudyDetailScreen(
 
             else -> Unit
         }
+    }
+
+    if (state.isSubjectChoiceDialogVisible && details != null) {
+        ArchiveConfirmationDialog(
+            title = stringResource(R.string.unarchive_subject_title),
+            message = stringResource(R.string.unarchive_subject_message, details.study.name),
+            options = listOf(
+                ArchiveOption(stringResource(R.string.unarchive_remove_link), destructive = false) {
+                    onEvent(StudyDetailEvent.ConfirmUnarchive(UnarchiveSubjectAction.DETACH))
+                },
+                ArchiveOption(stringResource(R.string.unarchive_subject_also), destructive = false) {
+                    onEvent(StudyDetailEvent.ConfirmUnarchive(UnarchiveSubjectAction.UNARCHIVE_SUBJECT))
+                },
+            ),
+            onDismiss = { onEvent(StudyDetailEvent.DismissSubjectChoice) },
+        )
     }
 
     if (state.isArchiveDialogVisible && details != null) {

@@ -36,6 +36,7 @@ fun DateRow(
     modifier: Modifier = Modifier,
     placeholder: String = label,
     highlightOverdue: Boolean = false,
+    enabled: Boolean = true,
 ) {
     val today = LocalDate.now()
     val isOverdue = highlightOverdue && date != null && date.isBefore(today)
@@ -50,7 +51,7 @@ fun DateRow(
 
     Row(
         modifier = modifier
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -8,6 +8,7 @@ sealed interface SubjectDetailEvent {
     data class DescriptionCommitted(val description: String) : SubjectDetailEvent
     data class DeadlineSelected(val date: LocalDate) : SubjectDetailEvent
     data object ArchiveClick : SubjectDetailEvent
+    data object UnarchiveClick : SubjectDetailEvent
     data object DismissArchiveDialog : SubjectDetailEvent
     data class ConfirmArchive(val keepStudies: Boolean) : SubjectDetailEvent
     data object ViewStudiesClick : SubjectDetailEvent
