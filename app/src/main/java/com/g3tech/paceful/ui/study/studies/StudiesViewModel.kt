@@ -145,16 +145,16 @@ class StudiesViewModel(
             is StudiesEvent.StudyClick ->
                 navigator.navigateTo(Routes.StudyDetailScreen(studyId = event.studyId))
 
-            is StudiesEvent.DeleteStudyClick ->
-                _state.update { it.copy(studyPendingDelete = event.summary) }
+            is StudiesEvent.ArchiveStudyClick ->
+                _state.update { it.copy(studyPendingArchive = event.summary) }
 
-            StudiesEvent.DismissDelete ->
-                _state.update { it.copy(studyPendingDelete = null) }
+            StudiesEvent.DismissArchive ->
+                _state.update { it.copy(studyPendingArchive = null) }
 
-            StudiesEvent.DeleteFailedMessageShown ->
-                _state.update { it.copy(deleteFailed = false) }
+            StudiesEvent.ArchiveFailedMessageShown ->
+                _state.update { it.copy(archiveFailed = false) }
 
-            StudiesEvent.ConfirmDelete -> confirmDelete()
+            StudiesEvent.ConfirmArchive -> confirmArchive()
 
             StudiesEvent.Refresh -> {
                 if (!_state.value.isLoading) {
@@ -165,24 +165,24 @@ class StudiesViewModel(
         }
     }
 
-    private fun confirmDelete() {
-        val summary = _state.value.studyPendingDelete ?: return
+    private fun confirmArchive() {
+        val summary = _state.value.studyPendingArchive ?: return
         val id = summary.study.id
         val index = _state.value.studies.indexOfFirst { it.study.id == id }
         _state.update {
             it.copy(
-                studyPendingDelete = null,
+                studyPendingArchive = null,
                 studies = it.studies.filterNot { s -> s.study.id == id },
             )
         }
         viewModelScope.launch {
-            studyRepository.deleteStudy(id).onFailure {
+            studyRepository.archiveStudy(id).onFailure {
                 _state.update { state ->
                     val list = state.studies.toMutableList()
                     if (list.none { s -> s.study.id == id }) {
                         list.add(index.coerceIn(0, list.size), summary)
                     }
-                    state.copy(studies = list, deleteFailed = true)
+                    state.copy(studies = list, archiveFailed = true)
                 }
             }
         }

@@ -50,9 +50,9 @@ class SubjectDetailViewModel(
                 commitDescription(event.description.trim().ifEmpty { null })
 
             is SubjectDetailEvent.DeadlineSelected -> commitDeadline(event.date)
-            SubjectDetailEvent.DeleteClick -> _state.update { it.copy(isDeleteDialogVisible = true) }
-            SubjectDetailEvent.DismissDeleteDialog -> _state.update { it.copy(isDeleteDialogVisible = false) }
-            is SubjectDetailEvent.ConfirmDelete -> delete(deleteStudies = !event.keepStudies)
+            SubjectDetailEvent.ArchiveClick -> _state.update { it.copy(isArchiveDialogVisible = true) }
+            SubjectDetailEvent.DismissArchiveDialog -> _state.update { it.copy(isArchiveDialogVisible = false) }
+            is SubjectDetailEvent.ConfirmArchive -> archive(archiveStudies = !event.keepStudies)
             SubjectDetailEvent.ViewStudiesClick ->
                 navigator.navigateTo(Routes.StudyScreen(subjectId = subjectId))
 
@@ -108,10 +108,10 @@ class SubjectDetailViewModel(
         }
     }
 
-    private fun delete(deleteStudies: Boolean) {
-        _state.update { it.copy(isDeleteDialogVisible = false) }
+    private fun archive(archiveStudies: Boolean) {
+        _state.update { it.copy(isArchiveDialogVisible = false) }
         viewModelScope.launch {
-            subjectRepository.deleteSubject(subjectId, deleteStudies)
+            subjectRepository.archiveSubject(subjectId, archiveStudies)
                 .onSuccess { navigator.goBack() }
                 .onFailure { _state.update { it.copy(saveFailed = true) } }
         }

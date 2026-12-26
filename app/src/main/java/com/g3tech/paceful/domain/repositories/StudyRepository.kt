@@ -21,9 +21,9 @@ interface StudyRepository {
     suspend fun updateStudyStartDate(id: Long, startDate: LocalDate): Result<Unit>
     suspend fun updateStudyStatus(id: Long, status: StudyStatus): Result<Unit>
     suspend fun updateStudySubject(id: Long, subjectId: Long?): Result<Unit>
-    suspend fun deleteStudy(id: Long): Result<Unit>
+    suspend fun archiveStudy(id: Long): Result<Unit>
     suspend fun addTopic(studyId: Long, topic: CreateTopic): Result<Topic>
     suspend fun updateTopicName(id: Long, name: String): Result<Unit>
     suspend fun updateTopicDeadline(id: Long, deadline: LocalDate?): Result<Unit>
-    suspend fun deleteTopic(id: Long): Result<Unit>
+    suspend fun archiveTopic(id: Long): Result<Unit>
 }

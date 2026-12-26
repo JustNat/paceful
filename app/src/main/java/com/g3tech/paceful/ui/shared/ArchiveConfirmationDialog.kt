@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.Color
 import com.g3tech.paceful.R
 import com.g3tech.paceful.ui.theme.AppTheme
 
-data class DeleteOption(
+data class ArchiveOption(
     val label: String,
     val destructive: Boolean,
     val onClick: () -> Unit,
@@ -21,10 +21,10 @@ data class DeleteOption(
 
 /** Confirmation dialog with one or more delete [options] stacked above a cancel button. */
 @Composable
-fun DeleteConfirmationDialog(
+fun ArchiveConfirmationDialog(
     title: String,
     message: String,
-    options: List<DeleteOption>,
+    options: List<ArchiveOption>,
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
@@ -51,12 +51,12 @@ fun DeleteConfirmationDialog(
 @Composable
 private fun DeleteConfirmationDialogPreview() {
     AppTheme {
-        DeleteConfirmationDialog(
+        ArchiveConfirmationDialog(
             title = "Delete subject?",
             message = "\"Chemistry\" will be deleted.",
             options = listOf(
-                DeleteOption("Keep studies without subject", destructive = false) {},
-                DeleteOption("Delete subject and studies", destructive = true) {},
+                ArchiveOption("Keep studies without subject", destructive = false) {},
+                ArchiveOption("Delete subject and studies", destructive = true) {},
             ),
             onDismiss = {},
         )

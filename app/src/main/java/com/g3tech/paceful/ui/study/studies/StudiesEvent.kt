@@ -20,8 +20,8 @@ sealed interface StudiesEvent {
     data object NewStudyClick : StudiesEvent
     data class StudyClick(val studyId: Long) : StudiesEvent
     data object Refresh : StudiesEvent
-    data class DeleteStudyClick(val summary: StudySummary) : StudiesEvent
-    data object ConfirmDelete : StudiesEvent
-    data object DismissDelete : StudiesEvent
-    data object DeleteFailedMessageShown : StudiesEvent
+    data class ArchiveStudyClick(val summary: StudySummary) : StudiesEvent
+    data object ConfirmArchive : StudiesEvent
+    data object DismissArchive : StudiesEvent
+    data object ArchiveFailedMessageShown : StudiesEvent
 }

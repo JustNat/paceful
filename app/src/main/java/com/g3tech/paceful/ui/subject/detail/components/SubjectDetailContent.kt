@@ -78,7 +78,7 @@ internal fun SubjectDetailContent(
     Spacer(Modifier.height(8.dp))
     OutlinedButton(
         modifier = Modifier.fillMaxWidth(),
-        onClick = { onEvent(SubjectDetailEvent.DeleteClick) },
+        onClick = { onEvent(SubjectDetailEvent.ArchiveClick) },
     ) {
         Text(
             text = stringResource(R.string.delete_subject),

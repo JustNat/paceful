@@ -5,30 +5,30 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.g3tech.paceful.R
 import com.g3tech.paceful.domain.model.SubjectSummary
-import com.g3tech.paceful.ui.shared.DeleteConfirmationDialog
-import com.g3tech.paceful.ui.shared.DeleteOption
+import com.g3tech.paceful.ui.shared.ArchiveConfirmationDialog
+import com.g3tech.paceful.ui.shared.ArchiveOption
 import com.g3tech.paceful.ui.subject.detail.SubjectDetailEvent
 
 @Composable
-internal fun DeleteSubjectDialog(subject: SubjectSummary, onEvent: (SubjectDetailEvent) -> Unit) {
+internal fun ArchiveSubjectDialog(subject: SubjectSummary, onEvent: (SubjectDetailEvent) -> Unit) {
     val hasStudies = subject.totalStudies > 0
     val options = if (hasStudies) {
         listOf(
-            DeleteOption(stringResource(R.string.delete_subject_keep_studies), destructive = false) {
-                onEvent(SubjectDetailEvent.ConfirmDelete(keepStudies = true))
+            ArchiveOption(stringResource(R.string.delete_subject_keep_studies), destructive = false) {
+                onEvent(SubjectDetailEvent.ConfirmArchive(keepStudies = true))
             },
-            DeleteOption(stringResource(R.string.delete_subject_with_studies), destructive = true) {
-                onEvent(SubjectDetailEvent.ConfirmDelete(keepStudies = false))
+            ArchiveOption(stringResource(R.string.delete_subject_with_studies), destructive = true) {
+                onEvent(SubjectDetailEvent.ConfirmArchive(keepStudies = false))
             },
         )
     } else {
         listOf(
-            DeleteOption(stringResource(R.string.delete), destructive = true) {
-                onEvent(SubjectDetailEvent.ConfirmDelete(keepStudies = true))
+            ArchiveOption(stringResource(R.string.delete), destructive = true) {
+                onEvent(SubjectDetailEvent.ConfirmArchive(keepStudies = true))
             },
         )
     }
-    DeleteConfirmationDialog(
+    ArchiveConfirmationDialog(
         title = stringResource(R.string.delete_subject_title),
         message = if (hasStudies) {
             pluralStringResource(
@@ -41,6 +41,6 @@ internal fun DeleteSubjectDialog(subject: SubjectSummary, onEvent: (SubjectDetai
             stringResource(R.string.delete_subject_message, subject.name)
         },
         options = options,
-        onDismiss = { onEvent(SubjectDetailEvent.DismissDeleteDialog) },
+        onDismiss = { onEvent(SubjectDetailEvent.DismissArchiveDialog) },
     )
 }

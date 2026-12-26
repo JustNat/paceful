@@ -114,7 +114,7 @@ class StudyRepositoryImpl(
     override suspend fun updateStudySubject(id: Long, subjectId: Long?): Result<Unit> =
         runCatchingDb { studyDao.updateSubject(id, subjectId) }
 
-    override suspend fun deleteStudy(id: Long): Result<Unit> =
+    override suspend fun archiveStudy(id: Long): Result<Unit> =
         runCatchingDb { studyDao.archiveStudy(id) }
 
     override suspend fun addTopic(studyId: Long, topic: CreateTopic): Result<Topic> = runCatchingDb {
@@ -129,6 +129,6 @@ class StudyRepositoryImpl(
     override suspend fun updateTopicDeadline(id: Long, deadline: LocalDate?): Result<Unit> =
         runCatchingDb { studyDao.updateTopicDeadline(id, deadline) }
 
-    override suspend fun deleteTopic(id: Long): Result<Unit> =
+    override suspend fun archiveTopic(id: Long): Result<Unit> =
         runCatchingDb { studyDao.archiveTopic(id) }
 }

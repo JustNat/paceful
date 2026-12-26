@@ -20,8 +20,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.g3tech.paceful.R
 import com.g3tech.paceful.ui.shared.DatePickerDialogContent
-import com.g3tech.paceful.ui.shared.DeleteConfirmationDialog
-import com.g3tech.paceful.ui.shared.DeleteOption
+import com.g3tech.paceful.ui.shared.ArchiveConfirmationDialog
+import com.g3tech.paceful.ui.shared.ArchiveOption
 import com.g3tech.paceful.ui.shared.DetailTopAppBar
 import com.g3tech.paceful.ui.study.detail.components.StudyDetailContent
 
@@ -48,7 +48,7 @@ fun StudyDetailScreen(
                 title = stringResource(R.string.study_details),
                 onBack = { onEvent(StudyDetailEvent.GoBack) },
                 onDelete = if (state.study != null) {
-                    { onEvent(StudyDetailEvent.DeleteClick) }
+                    { onEvent(StudyDetailEvent.ArchiveClick) }
                 } else null,
                 deleteContentDescription = stringResource(R.string.delete_study),
             )
@@ -107,16 +107,16 @@ fun StudyDetailScreen(
         }
     }
 
-    if (state.isDeleteDialogVisible && details != null) {
-        DeleteConfirmationDialog(
+    if (state.isArchiveDialogVisible && details != null) {
+        ArchiveConfirmationDialog(
             title = stringResource(R.string.delete_study_title),
             message = stringResource(R.string.delete_study_message, details.study.name),
             options = listOf(
-                DeleteOption(stringResource(R.string.delete), destructive = true) {
-                    onEvent(StudyDetailEvent.ConfirmDelete)
+                ArchiveOption(stringResource(R.string.delete), destructive = true) {
+                    onEvent(StudyDetailEvent.ConfirmArchive)
                 },
             ),
-            onDismiss = { onEvent(StudyDetailEvent.DismissDeleteDialog) },
+            onDismiss = { onEvent(StudyDetailEvent.DismissArchiveDialog) },
         )
     }
 }

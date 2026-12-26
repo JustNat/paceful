@@ -18,8 +18,8 @@ data class StudiesState(
     val isLoadingMore: Boolean = false,
     val hasMore: Boolean = true,
     val currentPage: Int = 0,
-    val studyPendingDelete: StudySummary? = null,
-    val deleteFailed: Boolean = false,
+    val studyPendingArchive: StudySummary? = null,
+    val archiveFailed: Boolean = false,
 ) {
     val hasActiveFilters: Boolean
         get() = searchQueryFilter.isNotBlank()

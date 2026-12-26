@@ -112,7 +112,7 @@ internal fun StudyDetailContent(
     Spacer(Modifier.height(8.dp))
     OutlinedButton(
         modifier = Modifier.fillMaxWidth(),
-        onClick = { onEvent(StudyDetailEvent.DeleteClick) },
+        onClick = { onEvent(StudyDetailEvent.ArchiveClick) },
     ) {
         Text(text = stringResource(R.string.delete_study), color = MaterialTheme.colorScheme.error)
     }

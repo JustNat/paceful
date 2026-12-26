@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.g3tech.paceful.R
 import com.g3tech.paceful.domain.model.SubjectSummary
 import com.g3tech.paceful.ui.shared.DatePickerDialogContent
-import com.g3tech.paceful.ui.subject.detail.components.DeleteSubjectDialog
+import com.g3tech.paceful.ui.subject.detail.components.ArchiveSubjectDialog
 import com.g3tech.paceful.ui.shared.DetailTopAppBar
 import com.g3tech.paceful.ui.subject.detail.components.SubjectDetailContent
 import com.g3tech.paceful.ui.theme.AppTheme
@@ -53,7 +53,7 @@ fun SubjectDetailScreen(
                 title = stringResource(R.string.subject_details),
                 onBack = { onEvent(SubjectDetailEvent.GoBack) },
                 onDelete = if (state.subject != null) {
-                    { onEvent(SubjectDetailEvent.DeleteClick) }
+                    { onEvent(SubjectDetailEvent.ArchiveClick) }
                 } else null,
                 deleteContentDescription = stringResource(R.string.delete_subject),
             )
@@ -87,8 +87,8 @@ fun SubjectDetailScreen(
         )
     }
 
-    if (state.isDeleteDialogVisible && state.subject != null) {
-        DeleteSubjectDialog(state.subject, onEvent)
+    if (state.isArchiveDialogVisible && state.subject != null) {
+        ArchiveSubjectDialog(state.subject, onEvent)
     }
 }
 
@@ -154,7 +154,7 @@ private fun SubjectDetailEditingPreview() {
 private fun SubjectDetailDeleteDialogDarkPreview() {
     AppTheme {
         SubjectDetailScreen(
-            SubjectDetailState(subject = previewSubject, isLoading = false, isDeleteDialogVisible = true),
+            SubjectDetailState(subject = previewSubject, isLoading = false, isArchiveDialogVisible = true),
             {},
         )
     }
@@ -165,7 +165,7 @@ private fun SubjectDetailDeleteDialogDarkPreview() {
 private fun SubjectDetailDeleteDialogLightPreview() {
     AppTheme {
         SubjectDetailScreen(
-            SubjectDetailState(subject = previewSubject, isLoading = false, isDeleteDialogVisible = true),
+            SubjectDetailState(subject = previewSubject, isLoading = false, isArchiveDialogVisible = true),
             {},
         )
     }

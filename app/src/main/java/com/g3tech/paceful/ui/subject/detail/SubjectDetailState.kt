@@ -8,7 +8,7 @@ data class SubjectDetailState(
     val subject: SubjectSummary? = null,
     val isLoading: Boolean = true,
     val editingField: SubjectField? = null,
-    val isDeleteDialogVisible: Boolean = false,
+    val isArchiveDialogVisible: Boolean = false,
     val saveFailed: Boolean = false,
     val nameError: Boolean = false,
 )

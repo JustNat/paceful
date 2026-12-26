@@ -16,5 +16,5 @@ interface SubjectRepository {
     suspend fun updateSubjectName(id: Long, name: String): Result<Unit>
     suspend fun updateSubjectDescription(id: Long, description: String?): Result<Unit>
     suspend fun updateSubjectDeadline(id: Long, deadline: LocalDate): Result<Unit>
-    suspend fun deleteSubject(id: Long, deleteStudies: Boolean): Result<Unit>
+    suspend fun archiveSubject(id: Long, archiveStudies: Boolean): Result<Unit>
 }

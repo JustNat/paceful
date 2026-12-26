@@ -62,8 +62,8 @@ class SubjectRepositoryImpl(private val subjectDao: SubjectDao): SubjectReposito
     override suspend fun updateSubjectDeadline(id: Long, deadline: LocalDate): Result<Unit> =
         runCatchingDb { subjectDao.updateDeadline(id, deadline) }
 
-    override suspend fun deleteSubject(id: Long, deleteStudies: Boolean): Result<Unit> =
+    override suspend fun archiveSubject(id: Long, archiveStudies: Boolean): Result<Unit> =
         runCatchingDb {
-            subjectDao.archiveSubject(id, deleteStudies)
+            subjectDao.archiveSubject(id, archiveStudies)
         }
 }

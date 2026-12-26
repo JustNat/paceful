@@ -16,7 +16,7 @@ data class StudyDetailState(
     val study: StudyDetails? = null,
     val isLoading: Boolean = true,
     val editingField: StudyField? = null,
-    val isDeleteDialogVisible: Boolean = false,
+    val isArchiveDialogVisible: Boolean = false,
     val saveFailed: Boolean = false,
     val nameError: Boolean = false,
     val subjectOptions: List<SubjectToSelect> = emptyList(),

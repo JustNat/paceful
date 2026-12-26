@@ -17,9 +17,9 @@ sealed interface StudyDetailEvent {
     data class TopicDeadlineSelected(val topicId: Long, val date: LocalDate?) : StudyDetailEvent
     data class RemoveTopic(val topicId: Long) : StudyDetailEvent
 
-    data object DeleteClick : StudyDetailEvent
-    data object DismissDeleteDialog : StudyDetailEvent
-    data object ConfirmDelete : StudyDetailEvent
+    data object ArchiveClick : StudyDetailEvent
+    data object DismissArchiveDialog : StudyDetailEvent
+    data object ConfirmArchive : StudyDetailEvent
     data object SaveFailedMessageShown : StudyDetailEvent
     data object GoBack : StudyDetailEvent
 }

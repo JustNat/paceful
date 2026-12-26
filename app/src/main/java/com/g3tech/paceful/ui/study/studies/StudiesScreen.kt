@@ -44,8 +44,8 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import com.g3tech.paceful.R
 import com.g3tech.paceful.domain.model.StudyStatus
-import com.g3tech.paceful.ui.shared.DeleteConfirmationDialog
-import com.g3tech.paceful.ui.shared.DeleteOption
+import com.g3tech.paceful.ui.shared.ArchiveConfirmationDialog
+import com.g3tech.paceful.ui.shared.ArchiveOption
 import com.g3tech.paceful.ui.shared.FilterPill
 import com.g3tech.paceful.ui.shared.SwipeActionBox
 import com.g3tech.paceful.ui.study.studies.components.NoStudiesContent
@@ -62,10 +62,10 @@ fun StudiesScreen(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val snackbarHostState = remember { SnackbarHostState() }
     val deleteFailedMessage = stringResource(R.string.study_save_failed)
-    LaunchedEffect(state.deleteFailed) {
-        if (state.deleteFailed) {
+    LaunchedEffect(state.archiveFailed) {
+        if (state.archiveFailed) {
             snackbarHostState.showSnackbar(message = deleteFailedMessage)
-            onEvent(StudiesEvent.DeleteFailedMessageShown)
+            onEvent(StudiesEvent.ArchiveFailedMessageShown)
         }
     }
 
@@ -98,16 +98,16 @@ fun StudiesScreen(
         )
     }
 
-    state.studyPendingDelete?.let { pending ->
-        DeleteConfirmationDialog(
+    state.studyPendingArchive?.let { pending ->
+        ArchiveConfirmationDialog(
             title = stringResource(R.string.delete_study_title),
             message = stringResource(R.string.delete_study_message, pending.study.name),
             options = listOf(
-                DeleteOption(stringResource(R.string.delete), destructive = true) {
-                    onEvent(StudiesEvent.ConfirmDelete)
+                ArchiveOption(stringResource(R.string.delete), destructive = true) {
+                    onEvent(StudiesEvent.ConfirmArchive)
                 },
             ),
-            onDismiss = { onEvent(StudiesEvent.DismissDelete) },
+            onDismiss = { onEvent(StudiesEvent.DismissArchive) },
         )
     }
 
@@ -217,7 +217,7 @@ fun StudiesScreen(
                     key = { summary -> summary.study.id },
                 ) { summary ->
                     SwipeActionBox(
-                        onDelete = { onEvent(StudiesEvent.DeleteStudyClick(summary)) },
+                        onDelete = { onEvent(StudiesEvent.ArchiveStudyClick(summary)) },
                         onEdit = { onEvent(StudiesEvent.StudyClick(summary.study.id)) },
                         dismissOnDelete = false,
                         shape = RoundedCornerShape(16.dp),

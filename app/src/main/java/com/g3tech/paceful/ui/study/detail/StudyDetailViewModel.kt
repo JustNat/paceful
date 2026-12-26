@@ -67,9 +67,9 @@ class StudyDetailViewModel(
             is StudyDetailEvent.TopicDeadlineSelected -> commitTopicDeadline(event.topicId, event.date)
             is StudyDetailEvent.RemoveTopic -> removeTopic(event.topicId)
 
-            StudyDetailEvent.DeleteClick -> _state.update { it.copy(isDeleteDialogVisible = true) }
-            StudyDetailEvent.DismissDeleteDialog -> _state.update { it.copy(isDeleteDialogVisible = false) }
-            StudyDetailEvent.ConfirmDelete -> delete()
+            StudyDetailEvent.ArchiveClick -> _state.update { it.copy(isArchiveDialogVisible = true) }
+            StudyDetailEvent.DismissArchiveDialog -> _state.update { it.copy(isArchiveDialogVisible = false) }
+            StudyDetailEvent.ConfirmArchive -> archive()
             StudyDetailEvent.SaveFailedMessageShown -> _state.update { it.copy(saveFailed = false) }
             StudyDetailEvent.GoBack -> navigator.goBack()
         }
@@ -173,7 +173,7 @@ class StudyDetailViewModel(
                     topics = details.topics.toMutableList().apply { add(index.coerceAtMost(size), removed) },
                 )
             },
-        ) { studyRepository.deleteTopic(topicId) }
+        ) { studyRepository.archiveTopic(topicId) }
     }
 
     private fun StudyDetails.updateTopic(topicId: Long, transform: (Topic) -> Topic) =
@@ -195,10 +195,10 @@ class StudyDetailViewModel(
         }
     }
 
-    private fun delete() {
-        _state.update { it.copy(isDeleteDialogVisible = false) }
+    private fun archive() {
+        _state.update { it.copy(isArchiveDialogVisible = false) }
         viewModelScope.launch {
-            studyRepository.deleteStudy(studyId)
+            studyRepository.archiveStudy(studyId)
                 .onSuccess { navigator.goBack() }
                 .onFailure { _state.update { it.copy(saveFailed = true) } }
         }

@@ -62,5 +62,5 @@ private fun StudyDetailEditingPreview() = Preview(
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES, locale = "pt", showBackground = true)
 @Composable
 private fun StudyDetailDeleteDialogDarkPreview() = Preview(
-    StudyDetailState(study = previewDetails, isLoading = false, isDeleteDialogVisible = true),
+    StudyDetailState(study = previewDetails, isLoading = false, isArchiveDialogVisible = true),
 )
