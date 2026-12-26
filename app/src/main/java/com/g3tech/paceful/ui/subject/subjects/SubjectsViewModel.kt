@@ -113,10 +113,46 @@ class SubjectsViewModel(
                 }
             }
 
+            is SubjectsEvent.ArchiveSubjectClick ->
+                _state.update { it.copy(subjectPendingArchive = event.subject) }
+
+            SubjectsEvent.DismissArchive ->
+                _state.update { it.copy(subjectPendingArchive = null) }
+
+            SubjectsEvent.ArchiveFailedMessageShown ->
+                _state.update { it.copy(archiveFailed = false) }
+
+            is SubjectsEvent.ConfirmArchive -> confirmArchive(archiveStudies = !event.keepStudies)
+
             SubjectsEvent.NewSubjectClick -> navigator.navigateTo(Routes.CreateSubjectScreen)
 
             is SubjectsEvent.SubjectClick ->
                 navigator.navigateTo(Routes.SubjectDetailScreen(subjectId = event.subjectId))
+        }
+    }
+
+    private fun confirmArchive(archiveStudies: Boolean) {
+        val subject = _state.value.subjectPendingArchive ?: return
+        val id = subject.id
+        val index = _state.value.subjects.indexOfFirst { it.id == id }
+        _state.update {
+            it.copy(
+                subjectPendingArchive = null,
+                subjects = it.subjects.filterNot { s -> s.id == id },
+            )
+        }
+        viewModelScope.launch {
+            subjectRepository.archiveSubject(id, archiveStudies)
+                .onSuccess { loadDueThisWeek() }
+                .onFailure {
+                    _state.update { state ->
+                        val list = state.subjects.toMutableList()
+                        if (list.none { s -> s.id == id }) {
+                            list.add(index.coerceIn(0, list.size), subject)
+                        }
+                        state.copy(subjects = list, archiveFailed = true)
+                    }
+                }
         }
     }
 

@@ -88,7 +88,11 @@ fun SubjectDetailScreen(
     }
 
     if (state.isArchiveDialogVisible && state.subject != null) {
-        ArchiveSubjectDialog(state.subject, onEvent)
+        ArchiveSubjectDialog(
+            subject = state.subject,
+            onConfirm = { keepStudies -> onEvent(SubjectDetailEvent.ConfirmArchive(keepStudies)) },
+            onDismiss = { onEvent(SubjectDetailEvent.DismissArchiveDialog) },
+        )
     }
 }
 

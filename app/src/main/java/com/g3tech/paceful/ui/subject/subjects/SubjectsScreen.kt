@@ -23,6 +23,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -43,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import com.g3tech.paceful.R
 import com.g3tech.paceful.domain.model.SubjectSummary
 import com.g3tech.paceful.ui.shared.SearchBar
+import com.g3tech.paceful.ui.shared.SwipeActionBox
+import com.g3tech.paceful.ui.subject.detail.components.ArchiveSubjectDialog
 import com.g3tech.paceful.ui.subject.subjects.components.NoSubjectsContent
 import com.g3tech.paceful.ui.subject.subjects.components.SubjectCard
 import com.g3tech.paceful.ui.subject.subjects.components.TakeABreakCard
@@ -58,6 +62,14 @@ fun SubjectsScreen(
 ) {
     val listState = rememberLazyListState()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val snackbarHostState = remember { SnackbarHostState() }
+    val archiveFailedMessage = stringResource(R.string.subject_save_failed)
+    LaunchedEffect(state.archiveFailed) {
+        if (state.archiveFailed) {
+            snackbarHostState.showSnackbar(message = archiveFailedMessage)
+            onEvent(SubjectsEvent.ArchiveFailedMessageShown)
+        }
+    }
 
     val shouldLoadMore by remember {
         derivedStateOf {
@@ -84,7 +96,16 @@ fun SubjectsScreen(
         )
     }
 
+    state.subjectPendingArchive?.let { pending ->
+        ArchiveSubjectDialog(
+            subject = pending,
+            onConfirm = { keepStudies -> onEvent(SubjectsEvent.ConfirmArchive(keepStudies)) },
+            onDismiss = { onEvent(SubjectsEvent.DismissArchive) },
+        )
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
@@ -181,12 +202,20 @@ fun SubjectsScreen(
                     items = state.subjects,
                     key = { _, subject -> subject.id },
                 ) { index, subject ->
-                    SubjectCard(
-                        summary = subject,
-                        featured = index == 0 && isInCurrentWeek(subject.deadline),
-                        onClick = { onEvent(SubjectsEvent.SubjectClick(subject.id)) },
+                    SwipeActionBox(
+                        onDelete = { onEvent(SubjectsEvent.ArchiveSubjectClick(subject)) },
+                        onEdit = { onEvent(SubjectsEvent.SubjectClick(subject.id)) },
+                        dismissOnDelete = false,
+                        deleteLabel = R.string.archive,
+                        shape = MaterialTheme.shapes.extraLarge,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                    )
+                    ) {
+                        SubjectCard(
+                            summary = subject,
+                            featured = index == 0 && isInCurrentWeek(subject.deadline),
+                            onClick = { onEvent(SubjectsEvent.SubjectClick(subject.id)) },
+                        )
+                    }
                 }
 
                 if (state.isLoadingMore) {

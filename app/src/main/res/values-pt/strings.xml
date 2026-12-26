@@ -61,6 +61,7 @@
     <string name="cancel">Cancelar</string>
     <string name="save">Salvar</string>
     <string name="optional">opcional</string>
+    <string name="subject_save_failed">Um erro ocorreu ao salvar a matéria. Tente novamente depois</string>
     <string name="study_save_failed">Um erro ocorreu ao salvar o estudo. Tente novamente depois</string>
 
     <string name="today">Hoje</string>

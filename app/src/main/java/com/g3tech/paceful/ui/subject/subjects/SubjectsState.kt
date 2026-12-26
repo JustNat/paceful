@@ -14,6 +14,8 @@ data class SubjectsState(
     val isLoadingMore: Boolean = false,
     val hasMore: Boolean = true,
     val currentPage: Int = 0,
+    val subjectPendingArchive: SubjectSummary? = null,
+    val archiveFailed: Boolean = false,
 ) {
     val hasActiveFilters: Boolean
         get() = searchQueryFilter.isNotBlank()

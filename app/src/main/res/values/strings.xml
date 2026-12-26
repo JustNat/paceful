@@ -60,6 +60,7 @@
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>
     <string name="optional">optional</string>
+    <string name="subject_save_failed">An error occurred saving the subject. Try again later</string>
     <string name="study_save_failed">An error occurred saving the study. Try again later</string>
 
     <string name="today">Today</string>
