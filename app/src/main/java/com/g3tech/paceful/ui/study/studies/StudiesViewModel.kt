@@ -145,10 +145,44 @@ class StudiesViewModel(
             is StudiesEvent.StudyClick ->
                 navigator.navigateTo(Routes.StudyDetailScreen(studyId = event.studyId))
 
+            is StudiesEvent.DeleteStudyClick ->
+                _state.update { it.copy(studyPendingDelete = event.summary) }
+
+            StudiesEvent.DismissDelete ->
+                _state.update { it.copy(studyPendingDelete = null) }
+
+            StudiesEvent.DeleteFailedMessageShown ->
+                _state.update { it.copy(deleteFailed = false) }
+
+            StudiesEvent.ConfirmDelete -> confirmDelete()
+
             StudiesEvent.Refresh -> {
                 if (!_state.value.isLoading) {
                     loadSubjects()
                     loadStudies(resetPage = true)
+                }
+            }
+        }
+    }
+
+    private fun confirmDelete() {
+        val summary = _state.value.studyPendingDelete ?: return
+        val id = summary.study.id
+        val index = _state.value.studies.indexOfFirst { it.study.id == id }
+        _state.update {
+            it.copy(
+                studyPendingDelete = null,
+                studies = it.studies.filterNot { s -> s.study.id == id },
+            )
+        }
+        viewModelScope.launch {
+            studyRepository.deleteStudy(id).onFailure {
+                _state.update { state ->
+                    val list = state.studies.toMutableList()
+                    if (list.none { s -> s.study.id == id }) {
+                        list.add(index.coerceIn(0, list.size), summary)
+                    }
+                    state.copy(studies = list, deleteFailed = true)
                 }
             }
         }

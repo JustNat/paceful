@@ -1,6 +1,7 @@
 package com.g3tech.paceful.ui.study.studies
 
 import com.g3tech.paceful.domain.model.StudyStatus
+import com.g3tech.paceful.domain.model.StudySummary
 import java.time.LocalDate
 
 sealed interface StudiesEvent {
@@ -19,4 +20,8 @@ sealed interface StudiesEvent {
     data object NewStudyClick : StudiesEvent
     data class StudyClick(val studyId: Long) : StudiesEvent
     data object Refresh : StudiesEvent
+    data class DeleteStudyClick(val summary: StudySummary) : StudiesEvent
+    data object ConfirmDelete : StudiesEvent
+    data object DismissDelete : StudiesEvent
+    data object DeleteFailedMessageShown : StudiesEvent
 }

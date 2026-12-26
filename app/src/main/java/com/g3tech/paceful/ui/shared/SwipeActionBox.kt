@@ -40,7 +40,8 @@ import com.g3tech.paceful.ui.theme.AppTheme
  * Wraps [content] with swipe actions: end to start deletes ([onDelete]), start to end edits
  * ([onEdit], when not null). A colored background with an icon is revealed progressively while
  * dragging. Actions only fire once the finger is lifted past the threshold, never while dragging;
- * the edit swipe springs back after firing.
+ * the edit swipe springs back after firing. With [dismissOnDelete] false the delete swipe also
+ * springs back (use when a confirmation dialog decides the deletion).
  */
 @Composable
 fun SwipeActionBox(
@@ -48,6 +49,7 @@ fun SwipeActionBox(
     modifier: Modifier = Modifier,
     onEdit: (() -> Unit)? = null,
     shape: Shape = CardDefaults.shape,
+    dismissOnDelete: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val currentOnDelete by rememberUpdatedState(onDelete)
@@ -59,7 +61,7 @@ fun SwipeActionBox(
                 value == SwipeToDismissBoxValue.Settled || isTouching -> false
                 value == SwipeToDismissBoxValue.EndToStart -> {
                     currentOnDelete()
-                    true
+                    dismissOnDelete
                 }
                 else -> {
                     currentOnEdit?.invoke()

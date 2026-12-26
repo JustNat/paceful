@@ -25,6 +25,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -42,7 +44,10 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import com.g3tech.paceful.R
 import com.g3tech.paceful.domain.model.StudyStatus
+import com.g3tech.paceful.ui.shared.DeleteConfirmationDialog
+import com.g3tech.paceful.ui.shared.DeleteOption
 import com.g3tech.paceful.ui.shared.FilterPill
+import com.g3tech.paceful.ui.shared.SwipeActionBox
 import com.g3tech.paceful.ui.study.studies.components.NoStudiesContent
 import com.g3tech.paceful.ui.shared.SearchBar
 import com.g3tech.paceful.ui.study.studies.components.StudyListCard
@@ -55,6 +60,14 @@ fun StudiesScreen(
 ) {
     val listState = rememberLazyListState()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val snackbarHostState = remember { SnackbarHostState() }
+    val deleteFailedMessage = stringResource(R.string.study_save_failed)
+    LaunchedEffect(state.deleteFailed) {
+        if (state.deleteFailed) {
+            snackbarHostState.showSnackbar(message = deleteFailedMessage)
+            onEvent(StudiesEvent.DeleteFailedMessageShown)
+        }
+    }
 
     val shouldLoadMore by remember {
         derivedStateOf {
@@ -85,7 +98,21 @@ fun StudiesScreen(
         )
     }
 
+    state.studyPendingDelete?.let { pending ->
+        DeleteConfirmationDialog(
+            title = stringResource(R.string.delete_study_title),
+            message = stringResource(R.string.delete_study_message, pending.study.name),
+            options = listOf(
+                DeleteOption(stringResource(R.string.delete), destructive = true) {
+                    onEvent(StudiesEvent.ConfirmDelete)
+                },
+            ),
+            onDismiss = { onEvent(StudiesEvent.DismissDelete) },
+        )
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
@@ -189,11 +216,18 @@ fun StudiesScreen(
                     items = state.studies,
                     key = { summary -> summary.study.id },
                 ) { summary ->
-                    StudyListCard(
-                        studySummary = summary,
-                        onClick = { onEvent(StudiesEvent.StudyClick(summary.study.id)) },
+                    SwipeActionBox(
+                        onDelete = { onEvent(StudiesEvent.DeleteStudyClick(summary)) },
+                        onEdit = { onEvent(StudiesEvent.StudyClick(summary.study.id)) },
+                        dismissOnDelete = false,
+                        shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                    )
+                    ) {
+                        StudyListCard(
+                            studySummary = summary,
+                            onClick = { onEvent(StudiesEvent.StudyClick(summary.study.id)) },
+                        )
+                    }
                 }
 
                 if (state.isLoadingMore) {
