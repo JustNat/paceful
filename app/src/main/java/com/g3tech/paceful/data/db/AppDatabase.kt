@@ -14,7 +14,7 @@ import com.g3tech.paceful.data.db.entities.Topic
 
 @Database(
     entities = [Subject::class, Study::class, Topic::class, StudyStatus::class],
-    version = 1,
+    version = 2,
 )
 @TypeConverters(LocalDateConverter::class)
 abstract class AppDatabase : RoomDatabase() {

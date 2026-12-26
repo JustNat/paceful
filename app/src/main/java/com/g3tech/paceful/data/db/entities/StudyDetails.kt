@@ -16,17 +16,18 @@ data class StudyDetails(
         parentColumn = "status",
         entityColumn = "id"
     ) val status: StudyStatus,
+)
 
-    @Relation(
-        parentColumn = "id",
-        entityColumn = "study_id"
-    ) val topics: List<Topic>?
+/** Study details with only active topics, assembled by the DAO. */
+data class StudyDetailsWithTopics(
+    val details: StudyDetails,
+    val topics: List<Topic>,
 ) {
     fun toModel(): ModelStudyDetails {
         return ModelStudyDetails(
-            study = this.study.toModel(),
-            subject = this.subject?.toPartialSubject(),
-            topics = this.topics.orEmpty().map { it.toModel() }
+            study = details.study.toModel(),
+            subject = details.subject?.toPartialSubject(),
+            topics = topics.map { it.toModel() }
         )
     }
 }

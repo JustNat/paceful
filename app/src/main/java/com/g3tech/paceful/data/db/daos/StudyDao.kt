@@ -7,6 +7,8 @@ import androidx.room.Transaction
 import com.g3tech.paceful.data.db.entities.StudiesSummaryNumbers
 import com.g3tech.paceful.data.db.entities.Study
 import com.g3tech.paceful.data.db.entities.StudyDetails
+import com.g3tech.paceful.data.db.entities.StudyDetailsWithTopics
+import com.g3tech.paceful.data.db.entities.StudyWithSubject
 import com.g3tech.paceful.data.db.entities.SummaryStudy
 import com.g3tech.paceful.data.db.entities.Topic
 import kotlinx.coroutines.async
@@ -30,8 +32,23 @@ interface StudyDao {
     }
 
     @Transaction
-    @Query("SELECT * FROM study WHERE id = :id")
-    suspend fun getStudyDetails(id: Long): StudyDetails?
+    @Query("SELECT * FROM study WHERE id = :id AND archived = 0")
+    suspend fun queryStudyDetails(id: Long): StudyDetails?
+
+    @Transaction
+    suspend fun getStudyDetails(id: Long): StudyDetailsWithTopics? {
+        val details = queryStudyDetails(id) ?: return null
+        return StudyDetailsWithTopics(details, getActiveTopics(listOf(id)))
+    }
+
+    @Query("SELECT * FROM topic WHERE study_id IN (:studyIds) AND archived = 0 ORDER BY id")
+    suspend fun getActiveTopics(studyIds: List<Long>): List<Topic>
+
+    suspend fun List<StudyWithSubject>.withActiveTopics(): List<SummaryStudy> {
+        if (isEmpty()) return emptyList()
+        val topicsByStudy = getActiveTopics(map { it.study.id }).groupBy { it.studyId }
+        return map { SummaryStudy(it.study, topicsByStudy[it.study.id].orEmpty(), it.subject) }
+    }
 
     @Query("UPDATE study SET name = :name WHERE id = :id")
     suspend fun updateName(id: Long, name: String)
@@ -48,8 +65,18 @@ interface StudyDao {
     @Query("UPDATE study SET subject = :subjectId WHERE id = :id")
     suspend fun updateSubject(id: Long, subjectId: Long?)
 
-    @Query("DELETE FROM study WHERE id = :id")
-    suspend fun deleteStudy(id: Long)
+    @Query("UPDATE study SET archived = 1 WHERE id = :id")
+    suspend fun markStudyArchived(id: Long)
+
+    @Query("UPDATE topic SET archived = 1 WHERE study_id = :studyId")
+    suspend fun markTopicsArchivedByStudy(studyId: Long)
+
+    /** Archives the study and, with it, all of its topics. */
+    @Transaction
+    suspend fun archiveStudy(id: Long) {
+        markStudyArchived(id)
+        markTopicsArchivedByStudy(id)
+    }
 
     @Insert
     suspend fun insertTopic(topic: Topic): Long
@@ -60,8 +87,8 @@ interface StudyDao {
     @Query("UPDATE topic SET deadline = :deadline WHERE id = :id")
     suspend fun updateTopicDeadline(id: Long, deadline: LocalDate?)
 
-    @Query("DELETE FROM topic WHERE id = :id")
-    suspend fun deleteTopic(id: Long)
+    @Query("UPDATE topic SET archived = 1 WHERE id = :id")
+    suspend fun archiveTopic(id: Long)
 
     @Transaction
     @Query(
@@ -69,13 +96,25 @@ interface StudyDao {
         SELECT * FROM study
         WHERE deadline BETWEEN DATE('now') AND DATE('now', '+7 days') 
         AND status IN (SELECT id FROM study_status WHERE name != 'DONE')
+        AND archived = 0
         """
     )
-    suspend fun getUrgentStudies(): List<SummaryStudy>
+    suspend fun queryUrgentStudies(): List<StudyWithSubject>
 
     @Transaction
-    @Query("SELECT * FROM study WHERE deadline < DATE('now') AND status IN (SELECT id FROM study_status WHERE name != 'DONE')")
-    suspend fun getOverdueStudies(): List<SummaryStudy>
+    suspend fun getUrgentStudies(): List<SummaryStudy> = queryUrgentStudies().withActiveTopics()
+
+    @Transaction
+    @Query("""
+        SELECT * FROM study
+        WHERE deadline < DATE('now')
+        AND status IN (SELECT id FROM study_status WHERE name != 'DONE')
+        AND archived = 0
+    """)
+    suspend fun queryOverdueStudies(): List<StudyWithSubject>
+
+    @Transaction
+    suspend fun getOverdueStudies(): List<SummaryStudy> = queryOverdueStudies().withActiveTopics()
 
     @Transaction
     suspend fun getStudiesWithSubjects(subjectsIds: List<Long>): List<SummaryStudy> =
@@ -85,23 +124,30 @@ interface StudyDao {
                     getStudyWithSubject(subjectsId)
                 }
             }
-            deferredStudies.awaitAll().flatten()
+            deferredStudies.awaitAll().flatten().withActiveTopics()
         }
 
+    @Transaction
     @Query(
         """
-        SELECT * FROM study WHERE subject = :subjectId LIMIT 5
+        SELECT * FROM study WHERE subject = :subjectId AND archived = 0 LIMIT 5
     """
     )
-    suspend fun getStudyWithSubject(subjectId: Long): List<SummaryStudy>
+    suspend fun getStudyWithSubject(subjectId: Long): List<StudyWithSubject>
 
-    @Query("""SELECT * FROM study WHERE subject IS NULL LIMIT 5""")
-    suspend fun getStudiesWithoutSubjects(): List<SummaryStudy>
+    @Transaction
+    @Query("""SELECT * FROM study WHERE subject IS NULL AND archived = 0 LIMIT 5""")
+    suspend fun queryStudiesWithoutSubjects(): List<StudyWithSubject>
+
+    @Transaction
+    suspend fun getStudiesWithoutSubjects(): List<SummaryStudy> =
+        queryStudiesWithoutSubjects().withActiveTopics()
 
     @Transaction
     @Query("""
         SELECT * FROM study
         WHERE status IN (:statusIds)
+        AND archived = 0
         AND (:searchQuery IS NULL OR name LIKE '%' || :searchQuery || '%')
         AND (:startDate IS NULL OR deadline >= :startDate)
         AND (:endDate IS NULL OR deadline <= :endDate)
@@ -109,6 +155,17 @@ interface StudyDao {
         ORDER BY deadline ASC
         LIMIT :limit OFFSET :offset
     """)
+    suspend fun queryStudies(
+        statusIds: List<Long>,
+        searchQuery: String?,
+        startDate: String?,
+        endDate: String?,
+        subjectId: Long?,
+        limit: Int,
+        offset: Int,
+    ): List<StudyWithSubject>
+
+    @Transaction
     suspend fun getStudies(
         statusIds: List<Long>,
         searchQuery: String?,
@@ -117,11 +174,14 @@ interface StudyDao {
         subjectId: Long?,
         limit: Int,
         offset: Int,
-    ): List<SummaryStudy>
+    ): List<SummaryStudy> = queryStudies(
+        statusIds, searchQuery, startDate, endDate, subjectId, limit, offset
+    ).withActiveTopics()
 
     @Query(
         """
         SELECT COUNT(*) as value, status FROM study
+        WHERE archived = 0
         GROUP BY status
     """
     )
@@ -132,6 +192,7 @@ interface StudyDao {
         SELECT COUNT(*) FROM study
         WHERE deadline BETWEEN DATE('now') AND DATE('now', '+7 days')
         AND status != 3
+        AND archived = 0
         """
     )
     suspend fun getStudiesDueThisWeekCount(): Int

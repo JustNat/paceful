@@ -11,7 +11,8 @@ data class Subject(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val description: String?,
-    val deadline: LocalDate
+    val deadline: LocalDate,
+    val archived: Boolean = false,
 ) {
     fun toModel(): ModelSubject {
         return ModelSubject(

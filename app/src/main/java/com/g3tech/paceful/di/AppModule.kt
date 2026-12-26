@@ -6,6 +6,7 @@ import androidx.room.Room
 import com.g3tech.paceful.data.StudyRepositoryImpl
 import com.g3tech.paceful.data.SubjectRepositoryImpl
 import com.g3tech.paceful.data.db.AppDatabase
+import com.g3tech.paceful.data.db.MIGRATION_1_2
 import com.g3tech.paceful.data.db.callbacks.PrepopulateStudyStatusCallback
 import com.g3tech.paceful.data.db.daos.SubjectDao
 import com.g3tech.paceful.domain.repositories.StudyRepository
@@ -33,7 +34,7 @@ val appModule = module {
             androidContext(),
             AppDatabase::class.java,
             "paceful_database"
-        ).addCallback(callback).build()
+        ).addMigrations(MIGRATION_1_2).addCallback(callback).build()
     }
 
     single<Navigator<NavKey>> { NavigatorImpl() }

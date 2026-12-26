@@ -27,6 +27,7 @@ data class Topic(
     val name: String,
     @ColumnInfo(name = "study_id") val studyId: Long,
     val deadline: LocalDate? = null,
+    val archived: Boolean = false,
 ) {
     fun toModel(): ModelTopic {
         return ModelTopic(

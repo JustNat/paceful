@@ -30,7 +30,8 @@ data class Study(
     val status: Long,
     val subject: Long?,
     val deadline: LocalDate,
-    @ColumnInfo(name = "start_date") val startDate: LocalDate = LocalDate.now()
+    @ColumnInfo(name = "start_date") val startDate: LocalDate = LocalDate.now(),
+    val archived: Boolean = false,
 ) {
     fun toModel() : ModelStudy {
         return ModelStudy(

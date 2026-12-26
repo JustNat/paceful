@@ -64,6 +64,6 @@ class SubjectRepositoryImpl(private val subjectDao: SubjectDao): SubjectReposito
 
     override suspend fun deleteSubject(id: Long, deleteStudies: Boolean): Result<Unit> =
         runCatchingDb {
-            if (deleteStudies) subjectDao.deleteSubjectWithStudies(id) else subjectDao.deleteSubject(id)
+            subjectDao.archiveSubject(id, deleteStudies)
         }
 }
