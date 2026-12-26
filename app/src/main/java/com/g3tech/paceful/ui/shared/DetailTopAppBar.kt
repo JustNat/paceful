@@ -38,9 +38,8 @@ fun DetailTopAppBar(
             if (onDelete != null) {
                 IconButton(onClick = onDelete) {
                     Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.delete_24),
+                        imageVector = ImageVector.vectorResource(R.drawable.archive),
                         contentDescription = deleteContentDescription,
-                        tint = MaterialTheme.colorScheme.error,
                     )
                 }
             }

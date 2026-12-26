@@ -12,14 +12,14 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxDefaults
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,8 +28,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -56,32 +54,30 @@ fun SwipeActionBox(
 ) {
     val currentOnDelete by rememberUpdatedState(onDelete)
     val currentOnEdit by rememberUpdatedState(onEdit)
-    var isTouching by remember { mutableStateOf(false) }
     val state = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            when {
-                value == SwipeToDismissBoxValue.Settled || isTouching -> false
-                value == SwipeToDismissBoxValue.EndToStart -> {
-                    currentOnDelete()
-                    dismissOnDelete
-                }
-                else -> {
-                    currentOnEdit?.invoke()
-                    false
-                }
-            }
-        },
+        initialValue = SwipeToDismissBoxValue.Settled,
+        positionalThreshold = SwipeToDismissBoxDefaults.positionalThreshold,
     )
 
-    SwipeToDismissBox(
-        modifier = modifier.pointerInput(Unit) {
-            awaitPointerEventScope {
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    isTouching = event.changes.any { it.pressed }
+    // settledValue only changes once the finger is lifted and the swipe passed the threshold.
+    LaunchedEffect(state) {
+        snapshotFlow { state.settledValue }.collect { value ->
+            when (value) {
+                SwipeToDismissBoxValue.EndToStart -> {
+                    currentOnDelete()
+                    if (!dismissOnDelete) state.reset()
                 }
+                SwipeToDismissBoxValue.StartToEnd -> {
+                    currentOnEdit?.invoke()
+                    state.reset()
+                }
+                SwipeToDismissBoxValue.Settled -> Unit
             }
-        },
+        }
+    }
+
+    SwipeToDismissBox(
+        modifier = modifier,
         state = state,
         enableDismissFromStartToEnd = onEdit != null,
         backgroundContent = {
@@ -110,7 +106,7 @@ fun SwipeActionBox(
                         scaleY = 0.6f + 0.4f * progress
                     },
                     imageVector = ImageVector.vectorResource(
-                        if (isEdit) R.drawable.edit_24 else R.drawable.delete_24
+                        if (isEdit) R.drawable.edit_24 else R.drawable.archive
                     ),
                     contentDescription = stringResource(if (isEdit) R.string.edit else deleteLabel),
                     tint = if (isEdit) MaterialTheme.colorScheme.onPrimaryContainer
