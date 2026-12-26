@@ -50,7 +50,7 @@ fun StudyDetailScreen(
                 onDelete = if (state.study != null) {
                     { onEvent(StudyDetailEvent.ArchiveClick) }
                 } else null,
-                deleteContentDescription = stringResource(R.string.delete_study),
+                deleteContentDescription = stringResource(R.string.archive_study),
             )
         },
     ) { innerPadding ->
@@ -109,10 +109,10 @@ fun StudyDetailScreen(
 
     if (state.isArchiveDialogVisible && details != null) {
         ArchiveConfirmationDialog(
-            title = stringResource(R.string.delete_study_title),
-            message = stringResource(R.string.delete_study_message, details.study.name),
+            title = stringResource(R.string.archive_study_title),
+            message = stringResource(R.string.archive_study_message, details.study.name),
             options = listOf(
-                ArchiveOption(stringResource(R.string.delete), destructive = true) {
+                ArchiveOption(stringResource(R.string.archive), destructive = true) {
                     onEvent(StudyDetailEvent.ConfirmArchive)
                 },
             ),

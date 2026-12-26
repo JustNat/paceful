@@ -99,23 +99,24 @@
     <string name="subject_details">Detalhes da matéria</string>
     <string name="add_description">Adicionar uma descrição</string>
     <string name="view_studies">Ver estudos</string>
-    <string name="delete_subject">Excluir matéria</string>
-    <string name="delete_subject_title">Excluir matéria?</string>
-    <string name="delete_subject_message">\"%s\" será excluída permanentemente.</string>
-    <plurals name="delete_subject_message_with_studies">
-        <item quantity="one">\"%1$s\" será excluída. Esta matéria tem %2$d estudo.</item>
-        <item quantity="other">\"%1$s\" será excluída. Esta matéria tem %2$d estudos.</item>
+    <string name="archive_subject">Arquivar matéria</string>
+    <string name="archive_subject_title">Arquivar matéria?</string>
+    <string name="archive_subject_message">\"%s\" será arquivada.</string>
+    <plurals name="archive_subject_message_with_studies">
+        <item quantity="one">\"%1$s\" será arquivada. Esta matéria tem %2$d estudo.</item>
+        <item quantity="other">\"%1$s\" será arquivada. Esta matéria tem %2$d estudos.</item>
     </plurals>
-    <string name="delete_subject_keep_studies">Manter estudos sem matéria</string>
-    <string name="delete_subject_with_studies">Excluir matéria e estudos</string>
+    <string name="archive_subject_keep_studies">Manter estudos sem matéria</string>
+    <string name="archive_subject_with_studies">Arquivar matéria e estudos</string>
     <string name="delete">Excluir</string>
+    <string name="archive">Arquivar</string>
     <string name="name_required">O nome é obrigatório</string>
     <string name="done_count">%d Concluídos</string>
     <string name="back">Voltar</string>
     <string name="study_details">Detalhes do estudo</string>
-    <string name="delete_study">Excluir estudo</string>
-    <string name="delete_study_title">Excluir estudo?</string>
-    <string name="delete_study_message">\"%s\" e seus tópicos serão excluídos permanentemente.</string>
+    <string name="archive_study">Arquivar estudo</string>
+    <string name="archive_study_title">Arquivar estudo?</string>
+    <string name="archive_study_message">\"%s\" e seus tópicos serão arquivados.</string>
     <string name="add_deadline">Adicionar prazo</string>
     <string name="clear_deadline">Limpar prazo</string>
 </resources>

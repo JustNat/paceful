@@ -114,7 +114,7 @@ internal fun StudyDetailContent(
         modifier = Modifier.fillMaxWidth(),
         onClick = { onEvent(StudyDetailEvent.ArchiveClick) },
     ) {
-        Text(text = stringResource(R.string.delete_study), color = MaterialTheme.colorScheme.error)
+        Text(text = stringResource(R.string.archive_study), color = MaterialTheme.colorScheme.error)
     }
 }
 

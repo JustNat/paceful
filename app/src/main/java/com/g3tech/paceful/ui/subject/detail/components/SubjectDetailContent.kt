@@ -81,7 +81,7 @@ internal fun SubjectDetailContent(
         onClick = { onEvent(SubjectDetailEvent.ArchiveClick) },
     ) {
         Text(
-            text = stringResource(R.string.delete_subject),
+            text = stringResource(R.string.archive_subject),
             color = MaterialTheme.colorScheme.error,
         )
     }

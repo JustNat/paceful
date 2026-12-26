@@ -98,23 +98,24 @@
     <string name="subject_details">Subject details</string>
     <string name="add_description">Add a description</string>
     <string name="view_studies">View studies</string>
-    <string name="delete_subject">Delete subject</string>
-    <string name="delete_subject_title">Delete subject?</string>
-    <string name="delete_subject_message">\"%s\" will be permanently deleted.</string>
-    <plurals name="delete_subject_message_with_studies">
-        <item quantity="one">\"%1$s\" will be deleted. This subject has %2$d study.</item>
-        <item quantity="other">\"%1$s\" will be deleted. This subject has %2$d studies.</item>
+    <string name="archive_subject">Archive subject</string>
+    <string name="archive_subject_title">Archive subject?</string>
+    <string name="archive_subject_message">\"%s\" will be archived.</string>
+    <plurals name="archive_subject_message_with_studies">
+        <item quantity="one">\"%1$s\" will be archived. This subject has %2$d study.</item>
+        <item quantity="other">\"%1$s\" will be archived. This subject has %2$d studies.</item>
     </plurals>
-    <string name="delete_subject_keep_studies">Keep studies without subject</string>
-    <string name="delete_subject_with_studies">Delete subject and studies</string>
+    <string name="archive_subject_keep_studies">Keep studies without subject</string>
+    <string name="archive_subject_with_studies">Archive subject and studies</string>
     <string name="delete">Delete</string>
+    <string name="archive">Archive</string>
     <string name="name_required">Name is required</string>
     <string name="done_count">%d Done</string>
     <string name="back">Back</string>
     <string name="study_details">Study details</string>
-    <string name="delete_study">Delete study</string>
-    <string name="delete_study_title">Delete study?</string>
-    <string name="delete_study_message">\"%s\" and its topics will be permanently deleted.</string>
+    <string name="archive_study">Archive study</string>
+    <string name="archive_study_title">Archive study?</string>
+    <string name="archive_study_message">\"%s\" and its topics will be archived.</string>
     <string name="add_deadline">Add deadline</string>
     <string name="clear_deadline">Clear deadline</string>
 </resources>

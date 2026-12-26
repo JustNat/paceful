@@ -1,5 +1,6 @@
 package com.g3tech.paceful.ui.shared
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ fun SwipeActionBox(
     onEdit: (() -> Unit)? = null,
     shape: Shape = CardDefaults.shape,
     dismissOnDelete: Boolean = true,
+    @StringRes deleteLabel: Int = R.string.delete,
     content: @Composable () -> Unit,
 ) {
     val currentOnDelete by rememberUpdatedState(onDelete)
@@ -110,7 +112,7 @@ fun SwipeActionBox(
                     imageVector = ImageVector.vectorResource(
                         if (isEdit) R.drawable.edit_24 else R.drawable.delete_24
                     ),
-                    contentDescription = stringResource(if (isEdit) R.string.edit else R.string.delete),
+                    contentDescription = stringResource(if (isEdit) R.string.edit else deleteLabel),
                     tint = if (isEdit) MaterialTheme.colorScheme.onPrimaryContainer
                     else MaterialTheme.colorScheme.onErrorContainer,
                 )

@@ -100,10 +100,10 @@ fun StudiesScreen(
 
     state.studyPendingArchive?.let { pending ->
         ArchiveConfirmationDialog(
-            title = stringResource(R.string.delete_study_title),
-            message = stringResource(R.string.delete_study_message, pending.study.name),
+            title = stringResource(R.string.archive_study_title),
+            message = stringResource(R.string.archive_study_message, pending.study.name),
             options = listOf(
-                ArchiveOption(stringResource(R.string.delete), destructive = true) {
+                ArchiveOption(stringResource(R.string.archive), destructive = true) {
                     onEvent(StudiesEvent.ConfirmArchive)
                 },
             ),
@@ -220,6 +220,7 @@ fun StudiesScreen(
                         onDelete = { onEvent(StudiesEvent.ArchiveStudyClick(summary)) },
                         onEdit = { onEvent(StudiesEvent.StudyClick(summary.study.id)) },
                         dismissOnDelete = false,
+                        deleteLabel = R.string.archive,
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                     ) {

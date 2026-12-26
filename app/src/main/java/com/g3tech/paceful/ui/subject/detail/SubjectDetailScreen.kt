@@ -55,7 +55,7 @@ fun SubjectDetailScreen(
                 onDelete = if (state.subject != null) {
                     { onEvent(SubjectDetailEvent.ArchiveClick) }
                 } else null,
-                deleteContentDescription = stringResource(R.string.delete_subject),
+                deleteContentDescription = stringResource(R.string.archive_subject),
             )
         },
     ) { innerPadding ->

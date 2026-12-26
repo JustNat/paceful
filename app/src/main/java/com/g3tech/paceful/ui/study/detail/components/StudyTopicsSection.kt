@@ -107,6 +107,7 @@ internal fun StudyTopicsSection(
                     SwipeActionBox(
                         onDelete = { onEvent(StudyDetailEvent.RemoveTopic(topic.id)) },
                         onEdit = openEdit,
+                        deleteLabel = R.string.archive,
                     ) {
                         CreateTopicCard(
                             topic = CreateTopic(name = topic.name, deadline = topic.deadline),

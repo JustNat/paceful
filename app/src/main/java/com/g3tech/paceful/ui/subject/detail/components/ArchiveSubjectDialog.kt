@@ -14,31 +14,31 @@ internal fun ArchiveSubjectDialog(subject: SubjectSummary, onEvent: (SubjectDeta
     val hasStudies = subject.totalStudies > 0
     val options = if (hasStudies) {
         listOf(
-            ArchiveOption(stringResource(R.string.delete_subject_keep_studies), destructive = false) {
+            ArchiveOption(stringResource(R.string.archive_subject_keep_studies), destructive = false) {
                 onEvent(SubjectDetailEvent.ConfirmArchive(keepStudies = true))
             },
-            ArchiveOption(stringResource(R.string.delete_subject_with_studies), destructive = true) {
+            ArchiveOption(stringResource(R.string.archive_subject_with_studies), destructive = true) {
                 onEvent(SubjectDetailEvent.ConfirmArchive(keepStudies = false))
             },
         )
     } else {
         listOf(
-            ArchiveOption(stringResource(R.string.delete), destructive = true) {
+            ArchiveOption(stringResource(R.string.archive), destructive = true) {
                 onEvent(SubjectDetailEvent.ConfirmArchive(keepStudies = true))
             },
         )
     }
     ArchiveConfirmationDialog(
-        title = stringResource(R.string.delete_subject_title),
+        title = stringResource(R.string.archive_subject_title),
         message = if (hasStudies) {
             pluralStringResource(
-                R.plurals.delete_subject_message_with_studies,
+                R.plurals.archive_subject_message_with_studies,
                 subject.totalStudies,
                 subject.name,
                 subject.totalStudies,
             )
         } else {
-            stringResource(R.string.delete_subject_message, subject.name)
+            stringResource(R.string.archive_subject_message, subject.name)
         },
         options = options,
         onDismiss = { onEvent(SubjectDetailEvent.DismissArchiveDialog) },
