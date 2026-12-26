@@ -16,6 +16,7 @@ import com.g3tech.paceful.ui.navigation.NavigatorImpl
 import com.g3tech.paceful.ui.study.createstudy.CreateStudyViewModel
 import com.g3tech.paceful.ui.study.studies.StudiesViewModel
 import com.g3tech.paceful.ui.subject.CreateSubjectViewModel
+import com.g3tech.paceful.ui.subject.subjects.SubjectsViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -48,6 +49,7 @@ val appModule = module {
     viewModelOf(::HomeViewModel)
     viewModelOf(::CreateSubjectViewModel)
     viewModelOf(::CreateStudyViewModel)
+    viewModelOf(::SubjectsViewModel)
     viewModel { params ->
         StudiesViewModel(
             subjectId = params.getOrNull(),

@@ -81,4 +81,12 @@ class StudyRepositoryImpl(
             Result.failure(err)
         }
     }
+
+    override suspend fun getStudiesDueThisWeekCount(): Result<Int> {
+        return try {
+            Result.success(studyDao.getStudiesDueThisWeekCount())
+        } catch (err: Exception) {
+            Result.failure(err)
+        }
+    }
 }

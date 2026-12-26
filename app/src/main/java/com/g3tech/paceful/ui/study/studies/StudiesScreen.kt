@@ -44,7 +44,7 @@ import com.g3tech.paceful.R
 import com.g3tech.paceful.domain.model.StudyStatus
 import com.g3tech.paceful.ui.study.studies.components.FilterPill
 import com.g3tech.paceful.ui.study.studies.components.NoStudiesContent
-import com.g3tech.paceful.ui.study.studies.components.StudiesSearchBar
+import com.g3tech.paceful.ui.shared.SearchBar
 import com.g3tech.paceful.ui.study.studies.components.StudyListCard
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -64,6 +64,10 @@ fun StudiesScreen(
             total > 1 && lastVisible >= (total * 0.8f).toInt()
         }
     }
+
+    val isStudiesEmpty = state.studies.isEmpty()
+    val isLoading = state.isLoading
+    val hasNoStudiesAtAll = isStudiesEmpty && !isLoading && !state.hasActiveFilters
 
     LaunchedEffect(shouldLoadMore) {
         if (shouldLoadMore) onEvent(StudiesEvent.LoadMore)
@@ -89,7 +93,7 @@ fun StudiesScreen(
                 ),
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 actions = {
-                    IconButton(onClick = { onEvent(StudiesEvent.ToggleFilterSheet) }) {
+                    if (!hasNoStudiesAtAll) IconButton(onClick = { onEvent(StudiesEvent.ToggleFilterSheet) }) {
                         BadgedBox(
                             badge = {
                                 if (state.hasActiveFilters) Badge()
@@ -129,8 +133,10 @@ fun StudiesScreen(
                 if (state.isLoading) {
                     LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }
+            }
 
-                StudiesSearchBar(
+            if (!hasNoStudiesAtAll) item {
+                SearchBar(
                     query = state.searchQueryFilter,
                     onQueryChange = { onEvent(StudiesEvent.SearchQueryChanged(it)) },
                     modifier = Modifier
@@ -164,13 +170,13 @@ fun StudiesScreen(
                 Spacer(Modifier.height(12.dp))
             }
 
-            if (state.studies.isEmpty() && !state.isLoading) {
+            if (isStudiesEmpty && !isLoading) {
                 item {
                     NoStudiesContent(
                         hasActiveFilter = state.hasActiveFilters,
                         onEvent = onEvent,
                         modifier = Modifier
-                            .fillParentMaxHeight(0.8f)
+                            .fillParentMaxHeight(if (hasNoStudiesAtAll) 1f else 0.8f)
                             .fillMaxSize()
                             .padding(horizontal = 32.dp),
                     )

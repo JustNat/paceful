@@ -73,4 +73,23 @@
     <string name="status">Status</string>
     <string name="date_range">Date range</string>
     <string name="end_date">End date</string>
+
+    <string name="your_subjects">Your Subjects</string>
+    <string name="subjects_due_this_week_none">No subjects due this week</string>
+    <plurals name="subjects_due_this_week">
+        <item quantity="one">%d subject due this week</item>
+        <item quantity="other">%d subjects due this week</item>
+    </plurals>
+    <string name="priority">Priority</string>
+    <string name="progress">Progress</string>
+    <string name="pending_count">%d Pending</string>
+    <string name="topics_count">%d Topics</string>
+    <string name="take_a_break_title">Remember to take a break</string>
+    <string name="take_a_break_body">You\'ve got this. Rest a little once in a while, then keep going at your own pace.</string>
+    <string name="subject_next_deadline">Next study due %s</string>
+    <string name="subject_all_done">All studies completed</string>
+    <string name="subject_no_studies">No studies yet</string>
+    <string name="subject_no_pending">No pending studies</string>
+    <string name="no_subjects_description">You don\'t have subjects registered yet</string>
+    <string name="no_subjects_in_filter">No subjects here</string>
 </resources>

@@ -34,7 +34,7 @@ import com.g3tech.paceful.R
 import com.g3tech.paceful.domain.model.StudyStatus
 import com.g3tech.paceful.domain.model.StudySummary
 import com.g3tech.paceful.ui.home.components.StudyStatusIndicator
-import com.g3tech.paceful.ui.home.components.SubjectPill
+import com.g3tech.paceful.ui.shared.Pill
 import com.g3tech.paceful.ui.utils.getLocalizedDateFormatter
 
 @Composable
@@ -81,7 +81,7 @@ fun StudyListCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (studySummary.subject != null) {
-                        SubjectPill(name = studySummary.subject.name)
+                        Pill(name = studySummary.subject.name)
                     } else {
                         Spacer(Modifier.weight(1f))
                     }

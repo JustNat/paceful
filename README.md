@@ -8,10 +8,17 @@ O objetivo principal do aplicativo é oferecer uma ferramenta para registrar, or
 
 ## ✨ Funcionalidades
 
+### 🗂️ Matérias
+Agrupe seus estudos por Matéria, podendo relacioná-las a estudos específicos:
+*   **Nome**
+*   **Descrição (Opcional)**
+*   **Prazo**
+
 ### 📚 Gerenciamento de Estudos
 Crie e organize seus planos de estudo com informações detalhadas:
 *   **Nome**
-*   **Prazo (Deadline)**
+*   **Prazo**
+*   **Matéria**
 *   **Status de Progresso**
     *   ⏳ **Pendente**
     *   📅 **Agendado**

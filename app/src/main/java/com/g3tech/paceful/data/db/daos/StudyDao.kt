@@ -90,4 +90,13 @@ interface StudyDao {
     """
     )
     suspend fun getStudiesSummaryNumbers(): List<StudiesSummaryNumbers>
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM study
+        WHERE deadline BETWEEN DATE('now') AND DATE('now', '+7 days')
+        AND status != 3
+        """
+    )
+    suspend fun getStudiesDueThisWeekCount(): Int
 }

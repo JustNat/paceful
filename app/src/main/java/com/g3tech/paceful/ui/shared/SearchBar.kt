@@ -1,4 +1,4 @@
-package com.g3tech.paceful.ui.study.studies.components
+package com.g3tech.paceful.ui.shared
 
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -18,7 +18,7 @@ import androidx.compose.ui.text.input.ImeAction
 import com.g3tech.paceful.R
 
 @Composable
-fun StudiesSearchBar(
+fun SearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,

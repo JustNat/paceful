@@ -9,4 +9,5 @@ interface StudyRepository {
     suspend fun registerStudy(study: CreateStudy): Result<Unit>
     suspend fun getStudiesSummary(): Result<StudiesSummary>
     suspend fun getStudies(params: GetStudiesQueryParams): Result<List<StudySummary>>
+    suspend fun getStudiesDueThisWeekCount(): Result<Int>
 }

@@ -22,6 +22,8 @@ import com.g3tech.paceful.ui.study.studies.StudiesScreen
 import com.g3tech.paceful.ui.study.studies.StudiesViewModel
 import com.g3tech.paceful.ui.subject.CreateSubjectScreen
 import com.g3tech.paceful.ui.subject.CreateSubjectViewModel
+import com.g3tech.paceful.ui.subject.subjects.SubjectsScreen
+import com.g3tech.paceful.ui.subject.subjects.SubjectsViewModel
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
@@ -54,9 +56,9 @@ fun NavigationRoot() {
             }
 
             is Routes.SubjectScreen -> NavEntry(key) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Subjects")
-                }
+                val viewModel: SubjectsViewModel = koinViewModel()
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                SubjectsScreen(state, viewModel::onEvent)
             }
 
             is Routes.SettingsScreen -> NavEntry(key) {

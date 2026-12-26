@@ -39,6 +39,7 @@ import com.g3tech.paceful.R
 import com.g3tech.paceful.domain.model.Study
 import com.g3tech.paceful.domain.model.StudyStatus
 import com.g3tech.paceful.domain.model.Topic
+import com.g3tech.paceful.ui.shared.Pill
 import com.g3tech.paceful.ui.theme.AppTheme
 import com.g3tech.paceful.ui.utils.getLocalizedDateFormatter
 import java.time.LocalDate
@@ -74,7 +75,7 @@ fun StudyCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     if (subjectName != null) {
-                        SubjectPill(subjectName)
+                        Pill(subjectName)
                     } else {
                         Spacer(Modifier.weight(1f))
                     }

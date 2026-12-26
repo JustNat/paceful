@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import com.g3tech.paceful.data.db.entities.Subject
+import com.g3tech.paceful.data.db.entities.SubjectWithStats
 import com.g3tech.paceful.domain.model.input.subject.PartialSubject
 import com.g3tech.paceful.domain.model.input.subject.SubjectToSelect
 
@@ -30,4 +31,31 @@ interface SubjectDao {
         WHERE deadline > DATE('now')
     """)
     suspend fun getSubjectsToSelect(): List<SubjectToSelect>
+
+    @Query(
+        """
+        SELECT subject.id, subject.name, subject.description, subject.deadline,
+            COUNT(DISTINCT study.id) AS totalStudies,
+            COUNT(DISTINCT CASE WHEN study.status = 3 THEN study.id END) AS doneStudies,
+            COUNT(DISTINCT CASE WHEN study.status != 3 THEN study.id END) AS pendingStudies,
+            COUNT(DISTINCT topic.id) AS topicsCount,
+            MIN(CASE WHEN study.status != 3 AND study.deadline >= DATE('now') THEN study.deadline END) AS nextStudyDeadline
+        FROM subject
+        LEFT JOIN study ON study.subject = subject.id
+        LEFT JOIN topic ON topic.study_id = study.id
+        WHERE (:searchQuery IS NULL OR subject.name LIKE '%' || :searchQuery || '%')
+        AND (:startDate IS NULL OR subject.deadline >= :startDate)
+        AND (:endDate IS NULL OR subject.deadline <= :endDate)
+        GROUP BY subject.id
+        ORDER BY (subject.deadline < DATE('now')) ASC, subject.deadline ASC, subject.id ASC
+        LIMIT :limit OFFSET :offset
+        """
+    )
+    suspend fun getSubjects(
+        searchQuery: String?,
+        startDate: String?,
+        endDate: String?,
+        limit: Int,
+        offset: Int,
+    ): List<SubjectWithStats>
 }
